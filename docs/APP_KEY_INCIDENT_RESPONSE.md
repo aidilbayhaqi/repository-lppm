@@ -2,6 +2,8 @@
 
 ## Confirmed exposure and scope
 
+**Also exposed (added 1 December 2026):** the same history (commit `aedc51c`) contains `DB_USERNAME`, `DB_PASSWORD`, and `MYSQL_ROOT_PASSWORD` values. Treat them as compromised: rotate them on every environment where they were reused, and never reuse them for production.
+
 A runtime `.env.docker` containing an application encryption key was committed in the Git history of this public repository. Removing that file from HEAD does **not** revoke it or erase historical Git objects. Before production approval, determine whether the same key was ever used in dev/staging/production. Never paste the key or its hash into issues, PR descriptions, or CI logs.
 
 The currently confirmed persisted encrypted attribute is `users.mfa_secret` (`User` cast `encrypted`). Sessions are also encrypted when `SESSION_ENCRYPT=true`; session cookies and encrypted session payloads may become invalid after rotation. Reinspect all model casts and external encryption integrations before action—this is an initial inventory, not a proof of completeness.

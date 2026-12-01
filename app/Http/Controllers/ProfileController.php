@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\AuditLog;
-use App\Models\ImportBatch;
 use App\Models\User;
 use App\Support\OptimisticLock;
 use App\Support\SessionState;
@@ -13,7 +12,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -52,35 +50,5 @@ class ProfileController extends Controller
         }
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
-    }
-
-    /**
-     * Delete the user's account.
-     */
-    public function destroy(Request $request): RedirectResponse
-    {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
-        ]);
-
-        $user = $request->user();
-
-        DB::transaction(function () use ($user) {
-            $admins = User::where('role', 'admin')->orderBy('id')->lockForUpdate()->get();
-            if ($user->isAdmin() && $admins->where('is_active', true)->count() <= 1) {
-                throw ValidationException::withMessages(['account' => 'Admin aktif terakhir tidak dapat menghapus akun. Tetapkan admin lain terlebih dahulu.']);
-            }
-            if (ImportBatch::where('user_id', $user->id)->exists()) {
-                throw ValidationException::withMessages(['account' => 'Akun memiliki riwayat import yang harus dipertahankan. Minta admin menonaktifkan akun.']);
-            }
-            AuditLog::record($user, $user, 'account_deleted', $user->only(['nama', 'email', 'role']));
-            Auth::logout();
-            $user->delete();
-        });
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return Redirect::to('/');
     }
 }

@@ -39,7 +39,7 @@ jobs:
       - uses: shivammathur/setup-php@ec406be512d7077f68eed36e63f4d91bc006edc4 # 2.35.4
         with:
           php-version: '8.4'
-          extensions: mbstring, dom, fileinfo, pdo_sqlite, pdo_mysql, simplexml, zip
+          extensions: mbstring, dom, fileinfo, pdo_sqlite, pdo_mysql, simplexml, zip, gd
           coverage: none
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -51,6 +51,8 @@ jobs:
           node --test tests/Tooling/*.test.mjs
       - run: composer install --prefer-dist --no-interaction --no-progress
       - run: composer validate --strict
+      - name: Code style
+        run: php vendor/bin/pint --test
       - run: cp .env.example .env
       - run: php artisan key:generate
       - run: npm ci --ignore-scripts

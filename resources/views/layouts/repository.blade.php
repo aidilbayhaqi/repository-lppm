@@ -100,44 +100,53 @@
             </div>
         </div>
     @else
-        <div class="institution-bar">
-            <div class="container"><span>Universitas Mitra Bangsa</span><span>Lembaga Penelitian dan Pengabdian kepada
-                    Masyarakat</span></div>
+        <div class="site-bar">
+            <div class="container site-bar-inner">
+                <span>Universitas Mitra Bangsa</span>
+                <span>Lembaga Penelitian dan Pengabdian kepada Masyarakat</span>
+            </div>
         </div>
-        <div class="public-header-wrap">
-            <header class="public-header container">
+        <header class="site-header">
+            <div class="container site-header-inner">
                 <a class="brand" href="{{ route('home') }}"><x-brand subtitle="Repositori akademik" /></a>
                 <button class="icon-button public-menu-toggle" type="button" aria-label="Buka menu navigasi"
-                    aria-controls="public-navigation" aria-expanded="false" data-public-toggle><x-icon
-                        name="menu" /></button>
-                <x-theme-picker />
-                <nav id="public-navigation" aria-label="Navigasi publik" data-public-menu>
-                    <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>Beranda</a>
-                    <a @if (request()->routeIs('repository.search')) aria-current="page" @endif
-                        href="{{ route('repository.search') }}">Jelajahi karya</a>
-                    <a @if (request()->routeIs('repository.lecturers', 'repository.lecturer')) aria-current="page" @endif
-                        href="{{ route('repository.lecturers') }}">Dosen</a>
-                    <a href="{{ route('home') }}#panduan">Panduan</a>
+                    aria-controls="public-navigation" aria-expanded="false" data-public-toggle><x-icon name="menu" /></button>
+                <nav id="public-navigation" class="site-nav" aria-label="Navigasi publik" data-public-menu>
+                    <a href="{{ route('repository.search') }}" @if (request()->routeIs('repository.search', 'repository.show')) aria-current="page" @endif>Jelajahi karya</a>
+                    <a href="{{ route('repository.lecturers') }}" @if (request()->routeIs('repository.lecturers', 'repository.lecturer')) aria-current="page" @endif>Direktori dosen</a>
+                    <a href="{{ route('home') }}#panduan">Panduan pengajuan</a>
+                    <x-theme-picker />
                     @auth
-                        <a class="button button-small" href="{{ route('admin.dashboard') }}">Ruang kerja<x-icon
-                                name="arrow-right" size="17" /></a>
+                        <a class="button button-small" href="{{ route('admin.dashboard') }}">Ruang kerja</a>
                     @else
-                        <a class="button button-small" href="{{ route('login') }}">Masuk<x-icon name="arrow-right"
-                                size="17" /></a>
+                        <a class="button button-small" href="{{ route('login') }}">Masuk</a>
                     @endauth
                 </nav>
-            </header>
-        </div>
-        <main id="main" tabindex="-1">@include('partials.feedback') @yield('content')</main>
-        <footer class="public-footer">
-            <div class="container footer-grid">
-                <a class="brand" href="{{ route('home') }}"><x-brand /></a>
-                <p>Ruang bersama untuk karya dan<br>pengetahuan Universitas Mitra Bangsa.</p>
-                <a class="arrow-link" href="{{ route('repository.search') }}">Jelajahi repositori<x-icon
-                        name="arrow-up-right" size="18" /></a>
             </div>
-            <div class="container footer-bottom"><span>© {{ date('Y') }} LPPM UMIBA</span><span>One Single Data
-                    Journal</span></div>
+        </header>
+        <main id="main" tabindex="-1">@include('partials.feedback') @yield('content')</main>
+        <footer class="site-footer">
+            <div class="container site-footer-grid">
+                <div class="site-footer-about">
+                    <a class="brand" href="{{ route('home') }}"><x-brand subtitle="Repositori akademik" /></a>
+                    <p>Dikelola oleh LPPM Universitas Mitra Bangsa untuk menghimpun jurnal, buku, dan kekayaan intelektual civitas akademika.</p>
+                </div>
+                <nav aria-label="Koleksi">
+                    <h2>Koleksi</h2>
+                    <a href="{{ route('repository.search', ['type' => 'publikasi']) }}">Jurnal dan artikel</a>
+                    <a href="{{ route('repository.search', ['type' => 'buku']) }}">Buku dan monograf</a>
+                    <a href="{{ route('repository.search', ['type' => 'hki']) }}">Kekayaan intelektual</a>
+                    <a href="{{ route('repository.lecturers') }}">Direktori dosen</a>
+                </nav>
+                <div>
+                    <h2>Akses dokumen</h2>
+                    <p>Metadata karya terbuka untuk umum. PDF hanya tersedia bila penulis dan pengelola membukanya, dan setelah lolos pemeriksaan keamanan.</p>
+                </div>
+            </div>
+            <div class="container site-footer-bottom">
+                <span>&copy; {{ date('Y') }} LPPM Universitas Mitra Bangsa</span>
+                <span>One Single Data Journal</span>
+            </div>
         </footer>
     @endif
 </body>

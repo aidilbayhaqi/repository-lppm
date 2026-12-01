@@ -149,3 +149,24 @@ document.addEventListener('click', (event) => {
         if (row.previousElementSibling) row.parentElement.insertBefore(row, row.previousElementSibling);
     }
 });
+
+// Copy a block of text (e.g. a citation) and confirm on the button itself.
+document.querySelectorAll('[data-copy-target]').forEach((button) => {
+    const original = button.textContent;
+    button.addEventListener('click', async () => {
+        const source = document.getElementById(button.dataset.copyTarget);
+        if (!source) return;
+        try {
+            await navigator.clipboard.writeText(source.textContent.trim());
+            button.textContent = button.dataset.copiedLabel || 'Tersalin';
+        } catch {
+            const range = document.createRange();
+            range.selectNodeContents(source);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            button.textContent = 'Tekan Ctrl+C untuk menyalin';
+        }
+        window.setTimeout(() => { button.textContent = original; }, 2400);
+    });
+});

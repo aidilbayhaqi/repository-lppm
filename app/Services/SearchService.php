@@ -25,7 +25,7 @@ class SearchService
                 $visible->where('created_by', $actor->id)
                     ->orWhereHas($authors, fn ($a) => $a->where('penulis.user_id', $actor->id));
 
-                if ($actor->hasRole('verifier') && $type === 'publikasi') {
+                if ($actor->hasRole('verifier', 'reviewer') && $type === 'publikasi') {
                     $visible->orWhere(fn ($queue) => $queue
                         ->whereNull('archived_at')
                         ->whereIn('repository_status', ['submitted', 'pending_verification']));
@@ -33,15 +33,23 @@ class SearchService
             });
         }
         if (filled($filters['q'] ?? null)) {
-            $term = '%'.$filters['q'].'%';
-            $query->where(function ($q) use ($type, $term, $authors) {
-                $q->where('judul', 'like', $term)->orWhereHas($authors, fn ($a) => $a->where('nama', 'like', $term));
+            // Escape user-supplied wildcards so "%" or "_" cannot widen the scan.
+            $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filters['q']).'%';
+            $like = fn (Builder $q, string $column, string $boolean = 'or') => $q->whereRaw($column." LIKE ? ESCAPE '!'", [$pattern], $boolean);
+            $query->where(function ($q) use ($type, $authors, $like) {
+                $like($q, 'judul', 'and');
+                $q->orWhereHas($authors, fn ($a) => $like($a, 'nama', 'and'));
                 if ($type === 'publikasi') {
-                    $q->orWhere('journal_name_manual', 'like', $term)->orWhere('abstrak', 'like', $term)->orWhere('doi', 'like', $term)->orWhereHas('jurnal', fn ($j) => $j->where('nama_jurnal', 'like', $term)->orWhere('issn_cetak', 'like', $term)->orWhere('issn_elektronik', 'like', $term));
+                    $like($q, 'journal_name_manual');
+                    $like($q, 'abstrak');
+                    $like($q, 'doi');
+                    $q->orWhereHas('jurnal', fn ($j) => $j->where(fn ($inner) => $like($like($like($inner, 'nama_jurnal', 'and'), 'issn_cetak'), 'issn_elektronik')));
                 } elseif ($type === 'buku') {
-                    $q->orWhere('isbn', 'like', $term)->orWhereHas('penerbit', fn ($p) => $p->where('nama', 'like', $term));
+                    $like($q, 'isbn');
+                    $q->orWhereHas('penerbit', fn ($p) => $like($p, 'nama', 'and'));
                 } else {
-                    $q->orWhere('nomor_pencatatan', 'like', $term)->orWhere('nomor_permohonan', 'like', $term);
+                    $like($q, 'nomor_pencatatan');
+                    $like($q, 'nomor_permohonan');
                 }
             });
         }
@@ -87,11 +95,23 @@ class SearchService
         return $query;
     }
 
+    /**
+     * withExists() definition used by public listings to flag records that offer
+     * at least one downloadable PDF, mirroring DocumentService::canDownload().
+     *
+     * @return array<string, \Closure>
+     */
+    public function publicDocumentExists(): array
+    {
+        return ['dokumen as has_public_document' => fn ($document) => $document->where('publik', true)
+            ->when(config('repository.scan_required'), fn ($scanned) => $scanned->where('scan_status', 'clean'))];
+    }
+
     public function cardColumns(string $type): array
     {
         return ['id', 'judul', WorkType::year($type), ...match ($type) {
-            'publikasi' => ['jurnal_id', 'journal_name_manual', 'publication_type', 'sinta_rank', 'scopus_indexed', 'scopus_quartile'],
-            'buku' => ['penerbit_id'],
+            'publikasi' => ['jurnal_id', 'journal_name_manual', 'publication_type', 'sinta_rank', 'scopus_indexed', 'scopus_quartile', 'volume', 'nomor', 'doi'],
+            'buku' => ['penerbit_id', 'isbn'],
             'hki' => ['jenis'],
         }];
     }
@@ -112,12 +132,14 @@ class SearchService
             }
             $query = $this->query($type, $filters)
                 ->select($this->cardColumns($type))
-                ->with($relations);
+                ->with($relations)
+                ->withExists($this->publicDocumentExists());
             match ($filters['sort'] ?? 'newest') {
                 'oldest' => $query->orderBy(WorkType::year($type)),
                 'title' => $query->orderBy('judul'),
                 default => $query->orderByDesc(WorkType::year($type)),
             };
+
             return $query->orderBy('judul')->orderBy('id')
                 ->paginate(12)->withQueryString();
         }
@@ -142,7 +164,7 @@ class SearchService
             if ($type === 'buku') {
                 $relations[] = 'penerbit';
             }
-            $models[$type] = $ids->isEmpty() ? collect() : $this->query($type, $filters)->select($this->cardColumns($type))->with($relations)->whereIn('id', $ids)->get()->keyBy('id');
+            $models[$type] = $ids->isEmpty() ? collect() : $this->query($type, $filters)->select($this->cardColumns($type))->with($relations)->withExists($this->publicDocumentExists())->whereIn('id', $ids)->get()->keyBy('id');
         }
         $results->setCollection($results->getCollection()->map(fn ($row) => $models[$row->type]->get($row->id))->filter()->values());
 

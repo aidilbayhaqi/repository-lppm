@@ -128,4 +128,13 @@ class RepositoryFeatureTest extends TestCase
         $this->post('/admin/master/fakultas', ['kode' => 'FT', 'nama_fakultas' => 'Duplikat', 'aktif' => 1])->assertSessionHasErrors('kode');
         $this->post('/admin/master/program-studi', ['kode' => 'TI', 'nama' => 'Informatika', 'fakultas_id' => 999, 'aktif' => 1])->assertSessionHasErrors('fakultas_id');
     }
+
+    public function test_search_wildcards_are_treated_as_literal_text(): void
+    {
+        Publikasi::factory()->published()->create(['judul' => 'Analisis data desa', 'archived_at' => null]);
+        Publikasi::factory()->published()->create(['judul' => 'Kenaikan 100% produksi', 'archived_at' => null]);
+
+        $this->get('/search?type=publikasi&q=%25')->assertOk()->assertViewHas('results', fn ($results) => $results->total() === 1);
+        $this->get('/search?type=publikasi&q=_')->assertOk()->assertViewHas('results', fn ($results) => $results->total() === 0);
+    }
 }

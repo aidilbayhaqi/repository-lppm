@@ -23,6 +23,11 @@ class WorkflowController extends Controller
             $request->validated()
         );
 
+        if ($request->validated('action') === 'note') {
+            return redirect()->route('admin.works.show', [$type, $id])
+                ->with('success', 'Catatan tinjauan disimpan.');
+        }
+
         // Verifiers lose access when an item leaves the verification queue.
         // Redirect to their filtered list instead of a newly forbidden detail page.
         if ($request->user()->hasRole('verifier')

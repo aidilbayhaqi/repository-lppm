@@ -3,9 +3,12 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
+use App\Notifications\MfaStatusChanged;
 use App\Services\Totp;
+use App\Support\SessionState;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class MfaSecurityTest extends TestCase
@@ -52,6 +55,22 @@ class MfaSecurityTest extends TestCase
         $this->assertTrue(Hash::check($codes[0], $admin->fresh()->mfa_recovery_codes[0]));
         $this->get(route('mfa.recovery'))->assertOk()->assertSee($codes[0]);
         $this->get(route('mfa.recovery'))->assertNotFound();
+    }
+
+    public function test_enabling_mfa_notifies_the_account_owner(): void
+    {
+        Notification::fake();
+        config(['repository.mfa_enabled' => true]);
+        $admin = User::factory()->admin()->create();
+        $totp = app(Totp::class);
+        $this->actingAs($admin)->get(route('mfa.challenge'))->assertOk();
+        $secret = session('security.mfa_setup_secret');
+
+        $this->post(route('mfa.enroll'), [
+            'current_password' => 'password', 'code' => $totp->codeForStep($secret, intdiv(time(), 30)),
+        ])->assertRedirect(route('mfa.recovery'));
+
+        Notification::assertSentTo($admin, MfaStatusChanged::class, fn (MfaStatusChanged $notification) => $notification->enabled);
     }
 
     public function test_totp_replay_is_rejected_and_recovery_code_is_consumed_once(): void
@@ -118,7 +137,7 @@ class MfaSecurityTest extends TestCase
     {
         config(['repository.mfa_enabled' => false]);
         $user = User::factory()->create(['role' => 'mahasiswa']);
-        $original = \App\Support\SessionState::attributes($user);
+        $original = SessionState::attributes($user);
         $this->actingAs($user)->post(route('profile.sessions.revoke'), ['current_password' => 'wrong'])
             ->assertSessionHasErrors('current_password');
         $this->assertSame(0, $user->fresh()->auth_version);

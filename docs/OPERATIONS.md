@@ -85,6 +85,8 @@ Default threshold: antrean siap diproses lebih tua 5 menit, failed jobs lebih da
 
 Backup adalah tiga aset: database, private document volume termasuk semua versi, serta konfigurasi/APP_KEY. Database snapshot tanpa file bukan backup aplikasi lengkap. Gunakan job backup institusi, enkripsi, salinan off-host, retensi, akses terbatas, dan pemantauan kegagalan. Hindari password pada command line; gunakan file konfigurasi DB yang permission-nya dibatasi atau secret manager.
 
+Compose production menyediakan job backup siap pakai: `docker compose -f compose.production.yml --profile backup run --rm backup`. Job menulis `database.sql.gz`, `documents.tar.gz`, dan `SHA256SUMS` ke `./backups/<waktu UTC>` (ubah dengan `BACKUP_DIR`), memakai file opsi MySQL sementara agar password tidak muncul di daftar proses, dan menghapus folder lebih tua dari `BACKUP_RETENTION_DAYS` (default 14). Jadwalkan lewat cron host, lalu salin hasilnya ke penyimpanan off-host terenkripsi.
+
 Untuk backup konsisten awal, gunakan maintenance dan hentikan mutasi/worker, ambil dump transaksi atau snapshot MySQL yang konsisten serta snapshot volume dokumen. Rekam waktu, versi source, dan manifest checksum. Simpan APP_KEY secara terpisah namun dapat dipulihkan. Redis dapat dibuat ulang dengan logout pengguna, tetapi database queue dan dokumen harus dipulihkan konsisten.
 
 Latihan restore dilakukan pada host/database terisolasi: restore DB dan volume → konfigurasi APP_KEY yang sesuai → jalankan versi aplikasi yang cocok → periksa jumlah record, file/checksum, login, private download, dan workflow → ukur durasi. Jangan menguji restore dengan menimpa produksi. Target awal yang diusulkan RPO 24 jam/RTO 4 jam harus disetujui dan dibuktikan, bukan dianggap sudah tercapai.

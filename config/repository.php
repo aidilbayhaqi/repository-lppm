@@ -6,7 +6,7 @@ return [
     'require_verified_email' => env('REQUIRE_VERIFIED_EMAIL', env('APP_ENV') === 'production'),
     'remember_days' => 14,
     'mfa_enabled' => (bool) env('MFA_ENABLED', false),
-    'mfa_roles' => ['admin', 'operator', 'verifier'],
+    'mfa_roles' => ['admin', 'operator', 'verifier', 'reviewer'],
     'fresh_password_minutes' => 5,
     'session_absolute_minutes' => (int) env('SESSION_ABSOLUTE_MINUTES', 480),
     'trusted_proxies' => array_filter(explode(',', env('TRUSTED_PROXIES', ''))),

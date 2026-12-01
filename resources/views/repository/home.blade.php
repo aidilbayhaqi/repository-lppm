@@ -1,50 +1,121 @@
 @extends('layouts.repository')
 @section('title', 'Repositori akademik')
 @section('content')
-<section class="library-hero container">
-    <div class="library-intro">
-        <span class="eyebrow">Repositori akademik · UMIBA</span>
-        <h1>Penelitian yang bisa<br>Anda <em>temukan.</em></h1>
-        <p>Telusuri jurnal, buku, dan kekayaan intelektual dari komunitas Universitas Mitra Bangsa.</p>
-        <form class="library-search" action="{{ route('repository.search') }}" method="get" role="search">
-            <label class="sr-only" for="hero-q">Cari karya</label><x-icon name="search" size="20" /><input id="hero-q" name="q" maxlength="150" placeholder="Judul, nama penulis, atau DOI"><button class="button" type="submit">Cari</button>
-        </form>
-        <div class="quick-search"><span>Jelajahi:</span><a href="{{ route('repository.search',['type'=>'publikasi']) }}">Jurnal</a><a href="{{ route('repository.search',['type'=>'buku']) }}">Buku</a><a href="{{ route('repository.search',['type'=>'hki']) }}">HKI</a></div>
-        <div class="library-caption"><span>01 / Koleksi institusi</span><span>Metadata terbuka, akses dokumen sesuai izin.</span></div>
+@php($sintaTotal = array_sum($indexing['sinta']))
+<section class="home-intro">
+    <div class="container home-intro-grid">
+        <div class="home-intro-main">
+            <h1>Repositori Akademik Universitas Mitra Bangsa</h1>
+            <p class="home-lede">Cari artikel jurnal, buku, dan kekayaan intelektual karya dosen dan mahasiswa UMIBA. Setiap karya memuat metadata yang dapat dikutip; dokumen PDF tersedia sesuai izin penulis.</p>
+            <form class="catalog-search" action="{{ route('repository.search') }}" method="get" role="search">
+                <fieldset class="catalog-search-scope">
+                    <legend class="sr-only">Cari di koleksi</legend>
+                    @foreach (['' => 'Semua', 'publikasi' => 'Jurnal', 'buku' => 'Buku', 'hki' => 'HKI'] as $value => $label)
+                        <label><input type="radio" name="type" value="{{ $value }}" @checked($value === '')><span>{{ $label }}</span></label>
+                    @endforeach
+                </fieldset>
+                <div class="catalog-search-field">
+                    <label class="sr-only" for="home-q">Kata kunci</label>
+                    <x-icon name="search" size="20" />
+                    <input id="home-q" name="q" maxlength="150" placeholder="Judul, nama penulis, DOI, atau ISSN" autocomplete="off">
+                    <button class="button" type="submit">Cari</button>
+                </div>
+            </form>
+            <p class="catalog-search-hint">Contoh: <a href="{{ route('repository.search', ['type' => 'publikasi', 'sinta_rank' => 2]) }}">jurnal SINTA 2</a>, <a href="{{ route('repository.search', ['type' => 'publikasi', 'scopus_indexed' => 1]) }}">artikel terindeks Scopus</a>, <a href="{{ route('repository.search', ['type' => 'publikasi', 'year' => now()->year]) }}">terbitan {{ now()->year }}</a>.</p>
+        </div>
+        <aside class="holdings" aria-labelledby="holdings-title">
+            <h2 id="holdings-title">Koleksi publik</h2>
+            <table class="holdings-table">
+                <caption class="sr-only">Jumlah karya yang dapat diakses publik</caption>
+                <tbody>
+                    <tr><th scope="row"><a href="{{ route('repository.search', ['type' => 'publikasi']) }}">Artikel jurnal</a></th><td>{{ number_format($stats['Jurnal'], 0, ',', '.') }}</td></tr>
+                    <tr><th scope="row"><a href="{{ route('repository.search', ['type' => 'buku']) }}">Buku</a></th><td>{{ number_format($stats['Buku'], 0, ',', '.') }}</td></tr>
+                    <tr><th scope="row"><a href="{{ route('repository.search', ['type' => 'hki']) }}">Kekayaan intelektual</a></th><td>{{ number_format($stats['HKI'], 0, ',', '.') }}</td></tr>
+                    <tr><th scope="row"><a href="{{ route('repository.lecturers') }}">Dosen di direktori</a></th><td>{{ number_format($stats['Dosen'], 0, ',', '.') }}</td></tr>
+                </tbody>
+            </table>
+            <h3>Artikel terindeks</h3>
+            <dl class="holdings-index">
+                <div><dt>SINTA 1&ndash;6</dt><dd>{{ number_format($sintaTotal, 0, ',', '.') }}</dd></div>
+                <div><dt>Scopus</dt><dd>{{ number_format($indexing['scopus'], 0, ',', '.') }}</dd></div>
+            </dl>
+            <p class="holdings-note">Diperbarui otomatis dari data karya yang telah diterbitkan.</p>
+        </aside>
     </div>
-    <figure class="library-visual"><img src="{{ asset('images/library.webp') }}" width="1400" height="1294" alt="Rak buku dan lampu baca di perpustakaan" fetchpriority="high"><figcaption>Ruang untuk membaca lebih jauh.<small>Ilustrasi perpustakaan · Janko Ferlič / Unsplash</small></figcaption></figure>
 </section>
-<section class="catalog-stats container" aria-label="Statistik repositori">
-    @foreach($stats as $label=>$value)<div><strong>{{ number_format($value,0,',','.') }}</strong><span>{{ $label }}{{ $label !== 'Dosen' ? ' tersedia untuk publik' : ' dalam direktori' }}</span></div>@endforeach
-</section>
-<section class="section container latest-section">
-    <div class="section-heading"><div><div class="eyebrow">Dari komunitas akademik</div><h2>Karya terbaru</h2><p>Publikasi, buku, dan HKI yang baru tersedia.</p></div><a class="arrow-link" href="{{ route('repository.search') }}">Lihat semua karya <x-icon name="arrow-right" size="18" /></a></div>
-    <div class="card-grid card-grid--latest">@forelse($latest as $item) @include('partials.work-card') @empty<div class="empty-state"><h3>Koleksi sedang disiapkan</h3><p>Jurnal yang diterbitkan dengan akses publik akan tampil di sini.</p></div>@endforelse</div>
-</section>
-<section class="browse-section container">
-    <div class="browse-title"><span class="eyebrow">Cari lebih terarah</span><h2>Mulai dari <br>koleksi yang tepat.</h2><p>Gunakan tahun, prodi, dan pengindeksan untuk mempersempit pencarian.</p><a class="arrow-link" href="{{ route('repository.search') }}">Buka pencarian lengkap <x-icon name="arrow-right" size="18" /></a></div>
-    <div class="collection-directory">
-        @foreach(['publikasi'=>['01','Jurnal & artikel','Artikel jurnal, prosiding, dan catatan penelitian.'], 'buku'=>['02','Buku & monograf','Bahan ajar dan referensi akademik.'], 'hki'=>['03','Kekayaan intelektual','Karya cipta dan inovasi yang telah dicatat.']] as $key=>[$number,$label,$detail])
-            <a href="{{ route('repository.search',['type'=>$key]) }}"><span>{{ $number }}</span><div><h3>{{ $label }}</h3><p>{{ $detail }}</p></div><x-icon name="arrow-up-right" size="24" /></a>
-        @endforeach
+
+<section class="container home-section" aria-labelledby="latest-title">
+    <div class="home-section-head">
+        <h2 id="latest-title">Baru diterbitkan</h2>
+        <a class="arrow-link" href="{{ route('repository.search') }}">Lihat semua karya</a>
+    </div>
+    <div class="record-list">
+        @forelse ($latest as $item)
+            @include('partials.catalog-record')
+        @empty
+            <div class="empty-state">
+                <h3>Belum ada karya yang diterbitkan</h3>
+                <p>Karya yang sudah diverifikasi dan dibuka untuk publik akan muncul di sini.</p>
+            </div>
+        @endforelse
     </div>
 </section>
-<section class="research-section container">
-    <figure><img src="{{ asset('images/research.webp') }}" width="1000" height="662" loading="lazy" decoding="async" alt="Proses mencatat dan menelaah bahan penelitian"><figcaption>Ilustrasi kegiatan riset · UX Indonesia / Unsplash</figcaption></figure>
-    <div class="research-copy"><span class="eyebrow">Baca, telusuri, rujuk</span><h2>Dari satu artikel,<br>ke referensi berikutnya.</h2><p>Periksa identitas jurnal, tahun, DOI, dan informasi SINTA atau Scopus yang tercatat sebelum menggunakan karya sebagai rujukan.</p>
-        <div class="index-shortcuts"><a href="{{ route('repository.search',['type'=>'publikasi','sinta_rank'=>1]) }}">Jurnal SINTA 1 <x-icon name="arrow-up-right" size="16" /></a><a href="{{ route('repository.search',['type'=>'publikasi','scopus_indexed'=>1]) }}">Terindeks Scopus <x-icon name="arrow-up-right" size="16" /></a><a href="{{ route('repository.lecturers') }}">Temukan dosen <x-icon name="arrow-up-right" size="16" /></a></div>
+
+<section class="container home-section" aria-labelledby="browse-title">
+    <h2 id="browse-title">Telusuri koleksi</h2>
+    <div class="browse-columns">
+        <nav aria-labelledby="browse-type">
+            <h3 id="browse-type">Jenis karya</h3>
+            <ul>
+                <li><a href="{{ route('repository.search', ['type' => 'publikasi']) }}">Artikel jurnal dan prosiding</a><span>{{ number_format($stats['Jurnal'], 0, ',', '.') }}</span></li>
+                <li><a href="{{ route('repository.search', ['type' => 'buku']) }}">Buku ajar dan monograf</a><span>{{ number_format($stats['Buku'], 0, ',', '.') }}</span></li>
+                <li><a href="{{ route('repository.search', ['type' => 'hki']) }}">Hak cipta dan paten</a><span>{{ number_format($stats['HKI'], 0, ',', '.') }}</span></li>
+            </ul>
+        </nav>
+        <nav aria-labelledby="browse-sinta">
+            <h3 id="browse-sinta">Peringkat SINTA</h3>
+            <ul class="browse-ranks">
+                @foreach (range(1, 6) as $rank)
+                    <li><a href="{{ route('repository.search', ['type' => 'publikasi', 'sinta_rank' => $rank]) }}">SINTA {{ $rank }}</a><span>{{ number_format($indexing['sinta'][$rank] ?? 0, 0, ',', '.') }}</span></li>
+                @endforeach
+            </ul>
+        </nav>
+        <nav aria-labelledby="browse-people">
+            <h3 id="browse-people">Penulis dan sumber</h3>
+            <ul>
+                <li><a href="{{ route('repository.lecturers') }}">Direktori dosen UMIBA</a><span>{{ number_format($stats['Dosen'], 0, ',', '.') }}</span></li>
+                <li><a href="{{ route('repository.search', ['type' => 'publikasi', 'scopus_indexed' => 1]) }}">Terindeks Scopus</a><span>{{ number_format($indexing['scopus'], 0, ',', '.') }}</span></li>
+                <li><a href="{{ route('repository.search', ['sort' => 'title']) }}">Semua karya, urut judul</a></li>
+            </ul>
+        </nav>
     </div>
 </section>
-<section class="reading-guide container">
-    <div><span class="eyebrow">Panduan singkat</span><h2>Menggunakan repositori</h2></div>
-    <div class="guide-questions">
-        <details><summary>Bagaimana menemukan karya dari program studi tertentu?</summary><p>Buka Jelajahi karya, pilih fakultas atau program studi pada filter, lalu terapkan. Afiliasi mengikuti data dosen pada daftar penulis karya.</p></details>
-        <details><summary>Mengapa tidak semua karya menyediakan PDF?</summary><p>Akses metadata dan dokumen diatur terpisah. PDF hanya tersedia jika pengelola membuka aksesnya dan persyaratan keamanan terpenuhi.</p></details>
-        <details><summary>Bagaimana mengirim karya ke repositori?</summary><p>Masuk ke ruang kerja, isi tiga tahap data karya, identitas terbitan, dan file pendukung. Simpan draf, lalu ajukan verifikasi. Ikuti catatan pemeriksaan sebelum karya diterbitkan.</p></details>
+
+<section class="container home-section home-guide" id="panduan" aria-labelledby="guide-title">
+    <div>
+        <h2 id="guide-title">Mengajukan karya ke repositori</h2>
+        <p>Dosen, mahasiswa, dan peneliti mitra yang sudah memiliki akun dapat mengajukan karya dari ruang kerja. Karya baru tampil di sini setelah diperiksa verifikator dan diterbitkan pengelola LPPM.</p>
+        @auth
+            <a class="button" href="{{ route('admin.works.create', 'publikasi') }}">Tambah karya</a>
+        @else
+            <a class="button" href="{{ route('login') }}">Masuk ke ruang kerja</a>
+        @endauth
     </div>
+    <ol class="guide-steps">
+        <li><strong>Lengkapi data karya</strong><span>Judul, penulis, dan tahun. Pilih penulis dari direktori atau tambahkan yang baru dengan NIDN.</span></li>
+        <li><strong>Isi identitas terbitan</strong><span>Jurnal atau penerbit, DOI, ISBN/ISSN, serta peringkat SINTA dan Scopus bila ada.</span></li>
+        <li><strong>Unggah PDF dan atur aksesnya</strong><span>Tentukan apakah dokumen boleh diunduh publik, lalu simpan sebagai draf.</span></li>
+        <li><strong>Ajukan verifikasi</strong><span>Verifikator memeriksa kelengkapan. Bila perlu revisi, catatannya tampil di halaman karya.</span></li>
+    </ol>
 </section>
-<section class="container submission-guide" id="panduan" aria-labelledby="guide-heading">
-    <div><span class="eyebrow">DARI KARYA KE REPOSITORI</span><h2 id="guide-heading">Siapkan karya, lengkapi datanya.</h2><p>Simpan draf terlebih dahulu. Periksa kembali sebelum mengajukannya untuk verifikasi.</p><a class="arrow-link" href="{{ route('admin.works.create','publikasi') }}">Mulai menambahkan karya <x-icon name="arrow-right" size="18" /></a></div>
-    <ol><li><strong>Data karya</strong><span>Isi judul dan penulis. Referensi tersedia sebagai rekomendasi.</span></li><li><strong>Identitas terbitan</strong><span>Tambahkan jurnal, DOI, ISBN, dan informasi indeks yang tersedia.</span></li><li><strong>File pendukung</strong><span>Pilih jenis file dan aksesnya, lalu simpan sebagai draf.</span></li></ol>
+
+<section class="container home-section" aria-labelledby="faq-title">
+    <h2 id="faq-title">Pertanyaan umum</h2>
+    <div class="faq">
+        <details><summary>Mengapa sebagian karya tidak memiliki PDF?</summary><p>Akses metadata dan dokumen diatur terpisah. PDF hanya dapat diunduh bila penulis dan pengelola membukanya untuk publik dan file telah lolos pemeriksaan keamanan.</p></details>
+        <details><summary>Bagaimana mencari karya dari program studi tertentu?</summary><p>Buka Jelajahi karya, lalu pilih fakultas atau program studi pada panel filter. Afiliasi mengikuti data dosen yang tercatat pada daftar penulis.</p></details>
+        <details><summary>Data peringkat SINTA atau Scopus berasal dari mana?</summary><p>Peringkat dicatat oleh pengaju dan diperiksa verifikator saat pengajuan. Tautan sumber pengindeksan ditampilkan pada halaman karya bila tersedia.</p></details>
+        <details><summary>Saya belum punya akun. Bagaimana mendaftar?</summary><p>Hubungi LPPM UMIBA. Bila pendaftaran mandiri dibuka, akun baru aktif setelah disetujui admin.</p></details>
+    </div>
 </section>
 @endsection

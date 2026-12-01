@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Notifications\MfaStatusChanged;
 use App\Services\Totp;
 use App\Support\SessionState;
 use Illuminate\Http\RedirectResponse;
@@ -12,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -63,6 +65,7 @@ class MfaController extends Controller
                 'mfa_last_step' => null,
             ])->save();
             AuditLog::record($user, $user, 'mfa_enabled');
+
             return $user;
         });
 
@@ -71,6 +74,7 @@ class MfaController extends Controller
         $request->session()->forget(['security.mfa_setup_secret', 'auth.password_confirmed_at']);
         $request->session()->put('security.mfa_verified', true);
         $request->session()->flash('mfa_recovery_display', $codes);
+        $user->notify(new MfaStatusChanged(true, (string) $request->ip()));
 
         return redirect()->route('mfa.recovery');
     }
@@ -82,7 +86,26 @@ class MfaController extends Controller
         ]);
         $code = strtoupper(trim($input['code']));
 
-        $user = DB::transaction(function () use ($request, $code, $totp) {
+        try {
+            $user = $this->consumeSecondFactor($request, $code, $totp);
+        } catch (ValidationException $exception) {
+            // Feed the external alert pipeline; never log the submitted code.
+            Log::notice('auth.mfa_failed', ['user_id' => $request->user()->id, 'ip' => $request->ip()]);
+
+            throw $exception;
+        }
+
+        Auth::setUser($user);
+        SessionState::establish($request, $user);
+        $request->session()->forget('auth.password_confirmed_at');
+        $request->session()->put('security.mfa_verified', true);
+
+        return redirect()->intended(route('dashboard', absolute: false));
+    }
+
+    private function consumeSecondFactor(Request $request, string $code, Totp $totp): User
+    {
+        return DB::transaction(function () use ($request, $code, $totp) {
             $user = User::query()->lockForUpdate()->findOrFail($request->user()->id);
             if (! $user->mfa_secret) {
                 throw ValidationException::withMessages(['code' => 'Aktifkan autentikasi dua faktor dahulu.']);
@@ -109,15 +132,9 @@ class MfaController extends Controller
                 $user->forceFill(['mfa_recovery_codes' => array_values($hashes)])->save();
                 AuditLog::record($user, $user, 'mfa_recovery_used');
             }
+
             return $user;
         }, 3);
-
-        Auth::setUser($user);
-        SessionState::establish($request, $user);
-        $request->session()->forget('auth.password_confirmed_at');
-        $request->session()->put('security.mfa_verified', true);
-
-        return redirect()->intended(route('dashboard', absolute: false));
     }
 
     public function recovery(Request $request): View
@@ -150,11 +167,13 @@ class MfaController extends Controller
             }
             $user->forceFill(['mfa_secret' => null, 'mfa_recovery_codes' => null, 'mfa_last_step' => null])->save();
             AuditLog::record($user, $user, 'mfa_disabled');
+
             return $user;
         }, 3);
         Auth::setUser($user);
         SessionState::establish($request, $user);
         $request->session()->forget(['auth.password_confirmed_at', 'security.mfa_verified']);
+        $user->notify(new MfaStatusChanged(false, (string) $request->ip()));
 
         return redirect()->route('profile.edit')->with('success', 'MFA dinonaktifkan.');
     }

@@ -24,9 +24,11 @@ class ConfirmablePasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $input = $request->validate(['password' => ['required', 'string', 'max:1024']]);
+
         if (! Auth::guard('web')->validate([
             'email' => $request->user()->email,
-            'password' => $request->password,
+            'password' => $input['password'],
         ])) {
             throw ValidationException::withMessages([
                 'password' => __('auth.password'),

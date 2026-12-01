@@ -1,18 +1,25 @@
 @extends('layouts.repository')
 @section('title', $name)
-@section('content')<section class="container section">
-        <a class="breadcrumb" href="{{ route('repository.search') }}">← Jelajahi repositori</a>
-        <div class="eyebrow">{{ $subtitle }}</div>
+@section('content')
+<div class="container record-page">
+    <nav class="crumbs" aria-label="Lokasi halaman">
+        <a href="{{ route('repository.search') }}">Jelajahi karya</a>
+    </nav>
+    <header class="person-head">
         <h1>{{ $name }}</h1>
-        <p class="lead">{{ $results->total() }} karya tersedia untuk publik.</p>
-        <div class="results-list">
-            @forelse($results as $item)
-                @include('partials.work-card')@empty
-                <div class="empty-state">
-                    <h2>Belum ada karya publik</h2>
-                    <p>Karya yang diterbitkan akan tampil di sini.</p>
-                </div>
-            @endforelse
-        </div>
-        <div class="pagination-wrap">{{ $results->links() }}</div>
-</section>@endsection
+        <p>{{ $subtitle }}</p>
+        <p class="person-count">{{ number_format($results->total(), 0, ',', '.') }} karya dapat diakses publik</p>
+    </header>
+    <div class="record-list">
+        @forelse ($results as $item)
+            @include('partials.catalog-record')
+        @empty
+            <div class="empty-state">
+                <h2>Belum ada karya publik</h2>
+                <p>Karya yang sudah diterbitkan dan dibuka untuk publik akan muncul di sini.</p>
+            </div>
+        @endforelse
+    </div>
+    <div class="pagination-wrap">{{ $results->links() }}</div>
+</div>
+@endsection

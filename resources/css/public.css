@@ -1,0 +1,982 @@
+/*
+ * Public catalogue: header, footer, home, search, record and directory pages.
+ * Layout is left aligned; records are list rows, read like a library catalogue.
+ */
+
+.public-body {
+    background: var(--paper);
+}
+.public-body main {
+    min-height: 60vh;
+}
+.public-body .container {
+    max-width: 1160px;
+    padding-inline: 32px;
+}
+
+/* Institutional bar and header */
+.site-bar {
+    background: var(--brand);
+    color: #fff;
+    font-size: 13px;
+}
+:root[data-theme="dark"] .site-bar {
+    background: #4a0d1d;
+}
+.site-bar-inner {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 6px;
+}
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    backdrop-filter: saturate(1.4) blur(8px);
+}
+.site-header-inner {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    min-height: 68px;
+}
+.site-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+}
+.site-nav > a:not(.button) {
+    padding: 8px 12px;
+    border-radius: var(--radius-control);
+    color: var(--label);
+    font-weight: 600;
+}
+.site-nav > a:not(.button):hover {
+    background: var(--surface);
+    color: var(--ink);
+}
+.site-nav > a[aria-current='page'] {
+    color: var(--brand);
+    box-shadow: inset 0 -2px 0 var(--brand);
+    border-radius: 0;
+}
+.site-nav .theme-picker {
+    margin-inline: 8px 4px;
+}
+.site-nav .theme-picker select {
+    width: auto;
+    min-width: 0;
+    padding-right: 26px;
+    font-size: 14px;
+}
+.public-menu-toggle {
+    display: none;
+    margin-left: auto;
+}
+
+/* Footer */
+.site-footer {
+    margin-top: 96px;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+}
+.site-footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1.2fr;
+    gap: 48px;
+    padding-block: 48px 32px;
+}
+.public-body .site-footer h2 {
+    margin-bottom: 12px;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+.site-footer p {
+    max-width: 44ch;
+    margin-top: 12px;
+    font-size: 15px;
+}
+.site-footer nav a {
+    display: block;
+    padding-block: 3px;
+    color: var(--label);
+}
+.site-footer nav a:hover {
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.site-footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 16px 32px;
+    background: linear-gradient(var(--line), var(--line)) top center / calc(100% - 64px) 1px no-repeat;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* Home: intro, search, holdings */
+.home-intro {
+    border-bottom: 1px solid var(--line);
+    background:
+        linear-gradient(90deg, var(--brand) 0 6px, transparent 6px) no-repeat,
+        var(--surface);
+}
+.home-intro-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 64px;
+    align-items: start;
+    padding-block: 64px 56px;
+}
+.home-intro h1 {
+    max-width: 18ch;
+    font-size: clamp(32px, 4.2vw, 46px);
+    line-height: 1.12;
+}
+.home-lede {
+    max-width: 62ch;
+    margin-top: 18px;
+    color: var(--label);
+    font-size: 18px;
+    line-height: 1.6;
+}
+.catalog-search {
+    max-width: 720px;
+    margin-top: 32px;
+}
+.catalog-search-scope {
+    display: flex;
+    gap: 0;
+    margin: 0 0 -1px;
+    padding: 0;
+    border: 0;
+}
+.catalog-search-scope label {
+    position: relative;
+}
+.catalog-search-scope input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+}
+.catalog-search-scope span {
+    display: block;
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-bottom: 0;
+    border-radius: var(--radius-control) var(--radius-control) 0 0;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 15px;
+}
+.catalog-search-scope input:checked + span {
+    border-color: var(--field-line);
+    background: var(--paper);
+    color: var(--brand);
+}
+.catalog-search-scope input:focus-visible + span {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
+}
+.catalog-search-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 8px 8px 16px;
+    border: 1px solid var(--field-line);
+    border-radius: 0 var(--radius) var(--radius) var(--radius);
+    background: var(--paper);
+    box-shadow: var(--shadow-raised);
+    color: var(--muted);
+}
+.catalog-search-field:focus-within {
+    border-color: var(--brand);
+}
+.catalog-search-field input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    border: 0 !important;
+    outline: 0 !important;
+    background: transparent;
+    font-size: 17px;
+}
+.catalog-search-field .button {
+    min-height: 44px;
+    padding-inline: 24px;
+}
+.catalog-search-hint {
+    margin-top: 14px;
+    font-size: 15px;
+}
+.catalog-search-hint a {
+    color: var(--brand);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--brand) 40%, transparent);
+    text-underline-offset: 3px;
+}
+
+.holdings {
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+}
+.public-body .holdings h2 {
+    font-family: var(--font-ui);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+.holdings h3 {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+.holdings-table {
+    width: 100%;
+    margin-top: 12px;
+    border-collapse: collapse;
+}
+.holdings-table th,
+.holdings-table td {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+    text-align: left;
+}
+.holdings-table th {
+    background: none;
+    color: var(--label);
+    font-weight: 500;
+}
+.holdings-table th a:hover {
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.holdings-table td {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    text-align: right;
+}
+.holdings-index {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 8px 0 0;
+}
+.holdings-index div {
+    padding: 10px 12px;
+    border-radius: var(--radius-control);
+    background: var(--surface);
+}
+.holdings-index dt {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.holdings-index dd {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.holdings-note {
+    margin-top: 14px;
+    font-size: 13px;
+}
+
+/* Section rhythm */
+.home-section {
+    padding-top: 64px;
+}
+.home-section > h2,
+.home-section-head h2 {
+    font-size: 28px;
+    line-height: 1.25;
+}
+.home-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+/* Catalogue records */
+.record-list {
+    margin-top: 16px;
+    border-top: 1px solid var(--line);
+}
+.record {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 20px;
+    padding-block: 20px;
+    border-bottom: 1px solid var(--line);
+}
+.record-cover-blank {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 96px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--surface);
+    color: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+.record-cover img {
+    display: block;
+    width: 72px;
+    height: 96px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--surface);
+    object-fit: cover;
+}
+.record-kind {
+    color: var(--muted);
+    font-size: 14px;
+}
+.record-title {
+    max-width: 72ch;
+    margin-top: 2px;
+    font-family: var(--font-text);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.005em;
+}
+.record-title a {
+    color: var(--ink);
+}
+.record-title a:hover {
+    color: var(--brand);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+.record-authors {
+    margin-top: 4px;
+    color: var(--label);
+    font-size: 15px;
+}
+.record-source {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 15px;
+}
+.record-source cite {
+    font-style: italic;
+}
+.record-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+/* Browse columns */
+.browse-columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+    margin-top: 20px;
+}
+.browse-columns h3 {
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+}
+.browse-columns ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.browse-columns li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--line);
+}
+.browse-columns li a {
+    color: var(--ink);
+    font-weight: 500;
+}
+.browse-columns li a:hover {
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.browse-columns li span {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+.browse-ranks {
+    columns: 2;
+    column-gap: 24px;
+}
+.browse-ranks li {
+    break-inside: avoid;
+}
+
+/* Submission guide: a real sequence, so the steps are numbered. */
+.home-guide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 64px;
+}
+.home-guide > div p {
+    max-width: 48ch;
+    margin-block: 14px 24px;
+    font-size: 16px;
+}
+.guide-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+}
+.guide-steps li {
+    position: relative;
+    padding: 0 0 22px 52px;
+    counter-increment: step;
+}
+.guide-steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--brand);
+    border-radius: 50%;
+    color: var(--brand);
+    font-weight: 700;
+}
+.guide-steps li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 16px;
+    top: 36px;
+    bottom: 4px;
+    width: 1px;
+    background: var(--line);
+}
+.guide-steps strong {
+    display: block;
+    font-size: 16px;
+}
+.guide-steps span {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+}
+
+/* FAQ */
+.faq {
+    max-width: 820px;
+    margin-top: 16px;
+    border-top: 1px solid var(--line);
+}
+.faq details {
+    border-bottom: 1px solid var(--line);
+}
+.faq summary {
+    padding: 16px 32px 16px 0;
+    position: relative;
+    list-style: none;
+    font-weight: 600;
+    font-size: 16px;
+}
+.faq summary::-webkit-details-marker {
+    display: none;
+}
+.faq summary::after {
+    content: '+';
+    position: absolute;
+    right: 4px;
+    top: 12px;
+    color: var(--muted);
+    font-size: 22px;
+    font-weight: 400;
+}
+.faq details[open] summary::after {
+    content: '\2212';
+}
+.faq details p {
+    max-width: 68ch;
+    padding-bottom: 18px;
+}
+
+/* Search page */
+.search-page {
+    padding-top: 40px;
+}
+.search-page-head h1 {
+    font-size: 34px;
+}
+.search-page-head > p {
+    margin-top: 6px;
+}
+.active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.active-filters a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--label);
+    font-size: 14px;
+    font-weight: 600;
+}
+.active-filters a:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+}
+.active-filters .active-filters-reset {
+    border-color: transparent;
+    background: none;
+    color: var(--brand);
+}
+.public-body .search-layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 40px;
+    margin-top: 28px;
+    padding: 0;
+}
+.public-body .search-filters {
+    align-self: start;
+    position: sticky;
+    top: 88px;
+}
+.public-body .filter-panel {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+.public-body .filter-panel > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 16px;
+    font-weight: 700;
+    list-style: none;
+}
+.public-body .filter-panel form {
+    padding: 0 16px 16px;
+}
+.public-body .filter-field label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--label);
+}
+.public-body .search-results .record-list {
+    margin-top: 0;
+}
+
+/* Record page */
+.record-page {
+    padding-top: 32px;
+}
+.crumbs {
+    display: flex;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 14px;
+}
+.crumbs a:hover {
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.record-page-head {
+    max-width: 880px;
+    margin-top: 20px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+}
+.record-page-head .work-title {
+    margin-top: 6px;
+    font-size: clamp(28px, 3.4vw, 38px);
+    line-height: 1.2;
+}
+.record-page-authors {
+    margin-top: 14px;
+    color: var(--label);
+    font-size: 17px;
+}
+.record-page-authors a {
+    color: var(--brand);
+}
+.record-page-authors a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.record-page-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 56px;
+    margin-top: 32px;
+}
+.record-page-main > section + section {
+    margin-top: 40px;
+}
+.public-body .record-page-main h2,
+.public-body .record-page-side h2 {
+    margin-bottom: 12px;
+    font-family: var(--font-ui);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+.abstract {
+    max-width: 70ch;
+    color: var(--ink);
+    font-family: var(--font-text);
+    font-size: 17px;
+    line-height: 1.75;
+    white-space: pre-line;
+}
+.record-page-cover img {
+    max-width: 280px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+}
+.document-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+.document-row + .document-row {
+    margin-top: 8px;
+}
+.document-row:hover {
+    border-color: var(--brand);
+}
+.document-row-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 48px;
+    border-radius: 4px;
+    background: var(--brand-tint);
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 800;
+}
+.document-row-text strong {
+    display: block;
+    overflow-wrap: anywhere;
+}
+.document-row-text small {
+    color: var(--muted);
+    font-size: 14px;
+}
+.document-row-action {
+    color: var(--brand);
+    font-weight: 700;
+}
+.plain-list {
+    margin: 0;
+    padding-left: 18px;
+}
+.plain-list a {
+    color: var(--brand);
+}
+.record-page-main td,
+.record-page-main th {
+    font-size: 15px;
+}
+.record-page-main .num,
+.record-page-main td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.record-page-side {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+.cite-box {
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--brand);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+.cite-text {
+    margin-bottom: 14px;
+    color: var(--ink);
+    font-family: var(--font-text);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+.cite-box .helper {
+    margin-top: 10px;
+}
+.meta-list {
+    margin: 0 0 16px;
+}
+.meta-list div {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 12px;
+    padding-block: 9px;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+}
+.meta-list dt {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 400;
+}
+.meta-list dd {
+    margin: 0;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+.meta-list a {
+    color: var(--brand);
+}
+.helper {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* People */
+.person-head {
+    max-width: 760px;
+    margin-top: 16px;
+}
+.person-head h1 {
+    font-size: 34px;
+}
+.person-head p {
+    margin-top: 6px;
+    font-size: 17px;
+}
+.person-count {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 15px;
+}
+.directory-search {
+    max-width: 520px;
+    margin-top: 24px;
+}
+.directory-search label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+.directory-search-row {
+    display: flex;
+    gap: 8px;
+}
+.directory-search-row input {
+    flex: 1;
+    min-height: 42px;
+    padding-inline: 12px;
+    border: 1px solid var(--field-line);
+}
+.directory-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+    margin: 12px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+}
+.directory-list li a {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-areas: 'initial name' 'initial unit';
+    grid-template-rows: auto auto;
+    align-content: center;
+    align-items: center;
+    column-gap: 14px;
+    row-gap: 0;
+    padding-block: 14px;
+    border-bottom: 1px solid var(--line);
+}
+.directory-initial {
+    grid-area: initial;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--brand-tint);
+    color: var(--brand);
+    font-weight: 700;
+}
+.directory-name,
+.directory-unit {
+    margin: 0;
+    line-height: 1.4;
+    align-self: end;
+}
+.directory-unit {
+    align-self: start;
+}
+.directory-name {
+    grid-area: name;
+    font-weight: 600;
+}
+.directory-unit {
+    grid-area: unit;
+    color: var(--muted);
+    font-size: 14px;
+}
+.directory-list li a:hover .directory-name {
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.directory-list .empty-state {
+    grid-column: 1 / -1;
+}
+
+.public-body .empty-state {
+    padding: 32px 0;
+    text-align: left;
+}
+.public-body .empty-state h2,
+.public-body .empty-state h3 {
+    font-family: var(--font-ui);
+    font-size: 18px;
+    letter-spacing: 0;
+}
+.public-body .empty-state p {
+    margin-block: 6px 12px;
+}
+
+/* Responsive */
+@media (max-width: 1000px) {
+    .home-intro-grid,
+    .home-guide,
+    .record-page-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+    .holdings {
+        max-width: 520px;
+    }
+    .public-body .search-layout {
+        grid-template-columns: 1fr;
+    }
+    .public-body .search-filters {
+        position: static;
+    }
+    .site-footer-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .site-footer-about {
+        grid-column: 1 / -1;
+    }
+}
+@media (max-width: 700px) {
+    .public-body .container {
+        padding-inline: 20px;
+    }
+    .site-bar-inner span:last-child {
+        display: none;
+    }
+    .public-menu-toggle {
+        display: inline-grid;
+    }
+    .site-nav {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 20px 20px;
+        border-bottom: 1px solid var(--line);
+        background: var(--paper);
+    }
+    .site-nav.is-open {
+        display: flex;
+    }
+    .site-nav > a[aria-current='page'] {
+        box-shadow: inset 3px 0 0 var(--brand);
+    }
+    .site-nav .theme-picker {
+        margin: 8px 0;
+    }
+    .home-intro-grid {
+        padding-block: 40px;
+    }
+    .catalog-search-scope span {
+        padding: 8px 12px;
+    }
+    .catalog-search-field .button {
+        padding-inline: 16px;
+    }
+    .browse-columns {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+    .record {
+        grid-template-columns: 52px minmax(0, 1fr);
+        gap: 14px;
+    }
+    .record-cover img {
+        width: 52px;
+        height: 70px;
+    }
+    .record-title {
+        font-size: 18px;
+    }
+    .directory-list {
+        grid-template-columns: 1fr;
+    }
+    .site-footer-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+    .site-footer-bottom {
+        flex-direction: column;
+    }
+    .meta-list div {
+        grid-template-columns: 110px minmax(0, 1fr);
+    }
+}

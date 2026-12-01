@@ -26,6 +26,10 @@ class PublicationWorkflow
         User $actor,
         array $input
     ): Model {
+        if (($input['action'] ?? null) === 'note') {
+            return $this->addReviewNote($subject, $actor, (string) $input['notes']);
+        }
+
         // Check private PDF bytes before locking the publication row.
         // We still authorize again and compare document metadata under the final lock.
         $verifiedDocuments = null;
@@ -87,6 +91,9 @@ class PublicationWorkflow
                 true
             )) {
                 $this->works->assertReady($work);
+            }
+            if ($action === 'publish') {
+                $this->works->assertReferencesReviewed($work);
             }
 
             if ($action === 'submit') {
@@ -217,5 +224,20 @@ class PublicationWorkflow
 
             return $work->fresh();
         }, 1);
+    }
+
+    /**
+     * A review note is advisory: it is audited but never changes status or the
+     * optimistic-lock version, so it cannot invalidate an open edit form.
+     */
+    private function addReviewNote(Model $subject, User $actor, string $notes): Model
+    {
+        return DB::transaction(function () use ($subject, $actor, $notes) {
+            $work = $subject->newQuery()->lockForUpdate()->findOrFail($subject->id);
+            Gate::forUser($actor)->authorize('note', $work);
+            AuditLog::record($work, $actor, 'note', [], [], $notes);
+
+            return $work;
+        });
     }
 }

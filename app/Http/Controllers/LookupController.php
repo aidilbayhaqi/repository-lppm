@@ -30,6 +30,10 @@ class LookupController extends Controller
         $definition = ReferenceCatalog::get($entity);
         $label = $definition['title'];
         $query = $definition['model']::query()->select(['id', $label])->where('aktif', true);
+        if (! $request->user() && in_array($entity, ['dosen'], true)) {
+            // Unreviewed references stay out of anonymous discovery.
+            $query->where('needs_review', false);
+        }
         if ($entity === 'program-studi') {
             $query->whereHas('fakultas', fn ($faculty) => $faculty->where('aktif', true));
         }

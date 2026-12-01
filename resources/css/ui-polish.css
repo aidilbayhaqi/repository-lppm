@@ -17,9 +17,8 @@
 .notice-dismissible { display: flex; align-items: start; gap: 12px; }
 .notice-dismissible > :first-child { flex: 1; }
 .form-field [aria-invalid="true"], input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #be354b; }
-.nav-link, .button, .work-card, .panel, .sidebar summary, .chip { transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
+.nav-link, .button, .panel, .sidebar summary, .chip { transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
 .button:not(:disabled):active { transform: translateY(1px); }
-.work-card:hover, .work-card:focus-within { transform: translateY(-2px); }
 .panel:focus-within { border-color: var(--field-line); }
 .loading-spinner, .navigation-status-spinner { display: inline-block; width: 1rem; height: 1rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: osdj-spin .75s linear infinite; }
 .button[disabled] { cursor: wait; opacity: .74; }
@@ -40,6 +39,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ui-entered, .loading-spinner, .navigation-status-spinner { animation: none !important; }
-  .nav-link, .button, .work-card, .panel, .sidebar summary, .chip { transition: none !important; }
-  .work-card:hover, .work-card:focus-within { transform: none; }
+  .nav-link, .button, .panel, .sidebar summary, .chip { transition: none !important; }
 }

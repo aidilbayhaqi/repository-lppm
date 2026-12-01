@@ -37,10 +37,27 @@ class WorkPolicy
             return true;
         }
 
-        // Until individual assignments exist, verifiers may only inspect the
-        // active verification queue (not drafts, archives, or completed works).
-        return $user->hasRole('verifier')
-            && $work instanceof Publikasi
+        // Until individual assignments exist, verifiers and read-only reviewers may
+        // only inspect the active verification queue (not drafts, archives, or completed works).
+        return $user->hasRole('verifier', 'reviewer') && $this->inVerificationQueue($work);
+    }
+
+    /** Reviewers, verifiers, and staff may leave review notes on queued publications. */
+    public function note(User $user, Model $work): bool
+    {
+        if (! $this->inVerificationQueue($work)) {
+            return false;
+        }
+        if ($user->isStaff()) {
+            return true;
+        }
+
+        return $user->hasRole('verifier', 'reviewer') && ! $this->verificationConflict($user, $work);
+    }
+
+    private function inVerificationQueue(Model $work): bool
+    {
+        return $work instanceof Publikasi
             && ! $work->archived_at
             && in_array($work->repository_status, ['submitted', 'pending_verification'], true);
     }
@@ -67,6 +84,12 @@ class WorkPolicy
     public function delete(User $user, Model $work): bool
     {
         return $this->update($user, $work);
+    }
+
+    /** Archiving is a soft removal by the owner, mapped to the delete ability. */
+    public function archive(User $user, Model $work): bool
+    {
+        return $this->delete($user, $work);
     }
 
     public function submit(User $user, Model $work): bool

@@ -38,7 +38,7 @@ class PublicationReadinessTest extends TestCase
         $result = PublicationReadiness::evaluate($work);
 
         $this->assertFalse($result['ready']);
-        $this->assertSame(6, $result['total']);
+        $this->assertSame(7, $result['total']);
     }
 
     public function test_verified_publication_without_pdf_can_be_ready(): void
@@ -50,7 +50,7 @@ class PublicationReadinessTest extends TestCase
         $result = PublicationReadiness::evaluate($work);
 
         $this->assertTrue($result['ready']);
-        $this->assertSame(6, $result['passed']);
+        $this->assertSame(7, $result['passed']);
     }
 
     public function test_inactive_author_blocks_readiness(): void
@@ -59,6 +59,21 @@ class PublicationReadinessTest extends TestCase
 
         $work->penulis->first()->update([
             'aktif' => false,
+        ]);
+
+        $work->unsetRelation('penulis');
+
+        $result = PublicationReadiness::evaluate($work);
+
+        $this->assertFalse($result['ready']);
+    }
+
+    public function test_unreviewed_author_blocks_readiness(): void
+    {
+        $work = $this->verifiedPublication();
+
+        $work->penulis->first()->update([
+            'needs_review' => true,
         ]);
 
         $work->unsetRelation('penulis');

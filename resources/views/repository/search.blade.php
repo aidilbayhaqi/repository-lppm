@@ -15,19 +15,19 @@
     'pengindeks_id' => fn ($v) => 'Pengindeks: '.($indexers->firstWhere('id', (int) $v)?->nama ?? '#'.$v),
 ])
 @php($activeFilters = collect(request()->only(array_keys($filterLabels)))->filter(fn ($value) => filled($value) && is_string($value)))
+@include('partials.page-hero', [
+    'title' => 'Jelajahi karya',
+    'lede' => number_format($results->total(), 0, ',', '.').' karya '.($activeFilters->isNotEmpty() ? 'sesuai pencarian' : 'tersedia untuk publik').', diurutkan menurut '.(['newest' => 'tahun terbaru', 'oldest' => 'tahun terlama', 'title' => 'judul A sampai Z'][request('sort', 'newest')] ?? 'tahun terbaru').'.',
+])
 <div class="container search-page">
-    <header class="search-page-head">
-        <h1>Jelajahi karya</h1>
-        <p>{{ number_format($results->total(), 0, ',', '.') }} karya {{ $activeFilters->isNotEmpty() ? 'sesuai pencarian' : 'tersedia untuk publik' }}, diurutkan menurut {{ ['newest' => 'tahun terbaru', 'oldest' => 'tahun terlama', 'title' => 'judul A sampai Z'][request('sort', 'newest')] ?? 'tahun terbaru' }}.</p>
-        @if ($activeFilters->isNotEmpty())
-            <ul class="active-filters" aria-label="Filter aktif">
-                @foreach ($activeFilters as $key => $value)
-                    <li><a href="{{ route('repository.search', request()->except([$key, 'page'])) }}" aria-label="Hapus filter {{ $filterLabels[$key]($value) }}">{{ $filterLabels[$key]($value) }}<x-icon name="close" size="14" /></a></li>
-                @endforeach
-                <li><a class="active-filters-reset" href="{{ route('repository.search') }}">Hapus semua</a></li>
-            </ul>
-        @endif
-    </header>
+    @if ($activeFilters->isNotEmpty())
+        <ul class="active-filters" aria-label="Filter aktif">
+            @foreach ($activeFilters as $key => $value)
+                <li><a href="{{ route('repository.search', request()->except([$key, 'page'])) }}" aria-label="Hapus filter {{ $filterLabels[$key]($value) }}">{{ $filterLabels[$key]($value) }}<x-icon name="close" size="14" /></a></li>
+            @endforeach
+            <li><a class="active-filters-reset" href="{{ route('repository.search') }}">Hapus semua</a></li>
+        </ul>
+    @endif
     <div class="search-layout">
         <aside class="search-filters" aria-label="Filter pencarian">
             <details class="filter-panel" open data-filter-panel>
@@ -40,7 +40,7 @@
                 </form>
             </details>
         </aside>
-        <section class="search-results" aria-label="Hasil pencarian">
+        <section class="search-results results-panel" aria-label="Hasil pencarian">
             <div class="record-list" data-reveal-group>
                 @forelse ($results as $item)
                     @include('partials.catalog-record')

@@ -1,11 +1,12 @@
 @extends('layouts.repository')
 @section('title', 'Direktori dosen')
 @section('content')
+@include('partials.page-hero', [
+    'title' => 'Direktori dosen',
+    'lede' => 'Dosen Universitas Mitra Bangsa yang tercatat sebagai penulis di repositori. Pilih nama untuk melihat karyanya.',
+    'image' => 'images/research.webp',
+])
 <div class="container record-page">
-    <header class="person-head">
-        <h1>Direktori dosen</h1>
-        <p>Dosen Universitas Mitra Bangsa yang tercatat sebagai penulis di repositori. Pilih nama untuk melihat karyanya.</p>
-    </header>
     <form class="directory-search" method="get" role="search">
         <label for="q">Cari nama dosen</label>
         <div class="directory-search-row">
@@ -14,7 +15,7 @@
         </div>
     </form>
     <p class="person-count">{{ number_format($lecturers->total(), 0, ',', '.') }} dosen{{ request('q') ? ' cocok dengan “'.request('q').'”' : '' }}</p>
-    <ul class="directory-list" data-reveal-group>
+    <div class="results-panel"><ul class="directory-list" data-reveal-group>
         @forelse ($lecturers as $lecturer)
             <li>
                 <a href="{{ route('repository.lecturer', $lecturer) }}">
@@ -27,6 +28,6 @@
             <li class="empty-state"><h2>Tidak ada dosen dengan nama tersebut</h2><p>Periksa ejaan atau cari dengan sebagian nama.</p></li>
         @endforelse
     </ul>
-    <div class="pagination-wrap">{{ $lecturers->links() }}</div>
+    <div class="pagination-wrap">{{ $lecturers->links() }}</div></div>
 </div>
 @endsection

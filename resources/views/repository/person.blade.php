@@ -1,15 +1,13 @@
 @extends('layouts.repository')
 @section('title', $name)
 @section('content')
+@include('partials.page-hero', [
+    'title' => $name,
+    'lede' => $subtitle.'. '.number_format($results->total(), 0, ',', '.').' karya dapat diakses publik.',
+    'crumb' => ['url' => route('repository.search'), 'label' => 'Jelajahi karya'],
+])
 <div class="container record-page">
-    <nav class="crumbs" aria-label="Lokasi halaman">
-        <a href="{{ route('repository.search') }}">Jelajahi karya</a>
-    </nav>
-    <header class="person-head">
-        <h1>{{ $name }}</h1>
-        <p>{{ $subtitle }}</p>
-        <p class="person-count">{{ number_format($results->total(), 0, ',', '.') }} karya dapat diakses publik</p>
-    </header>
+    <div class="results-panel">
     <div class="record-list" data-reveal-group>
         @forelse ($results as $item)
             @include('partials.catalog-record')
@@ -21,5 +19,6 @@
         @endforelse
     </div>
     <div class="pagination-wrap">{{ $results->links() }}</div>
+    </div>
 </div>
 @endsection

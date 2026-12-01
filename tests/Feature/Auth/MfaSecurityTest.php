@@ -8,6 +8,7 @@ use App\Services\Totp;
 use App\Support\SessionState;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -102,6 +103,35 @@ class MfaSecurityTest extends TestCase
         $this->post('/login', ['email' => $admin->email, 'password' => 'password'])
             ->assertRedirect(route('mfa.challenge'));
         $this->post(route('mfa.verify'), ['code' => $recovery])->assertSessionHasErrors('code');
+    }
+
+    public function test_failed_mfa_attempt_logs_metadata_without_the_submitted_code(): void
+    {
+        config(['repository.mfa_enabled' => true]);
+        $admin = User::factory()->admin()->create();
+        $admin->forceFill(['mfa_secret' => app(Totp::class)->generateSecret()])->save();
+
+        Log::spy();
+        $this->actingAs($admin)->post(route('mfa.verify'), ['code' => 'invalid-recovery-code'])
+            ->assertSessionHasErrors('code');
+
+        Log::shouldHaveReceived('warning')->once()->withArgs(fn ($message, $context) => $message === 'security.mfa_challenge_failed'
+            && $context === ['user_id' => $admin->id, 'ip' => '127.0.0.1']);
+    }
+
+    public function test_valid_mfa_logs_a_success_event_without_a_totp_value(): void
+    {
+        config(['repository.mfa_enabled' => true]);
+        $admin = User::factory()->admin()->create();
+        $secret = app(Totp::class)->generateSecret();
+        $admin->forceFill(['mfa_secret' => $secret])->save();
+        $code = app(Totp::class)->codeForStep($secret, intdiv(time(), 30));
+
+        Log::spy();
+        $this->actingAs($admin)->post(route('mfa.verify'), ['code' => $code])->assertSessionHasNoErrors();
+
+        Log::shouldHaveReceived('info')->once()->withArgs(fn ($message, $context) => $message === 'security.mfa_challenge_succeeded'
+            && $context === ['user_id' => $admin->id, 'ip' => '127.0.0.1']);
     }
 
     public function test_mandatory_mfa_cannot_be_disabled_by_privileged_user(): void

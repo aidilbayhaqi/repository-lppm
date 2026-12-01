@@ -40,7 +40,7 @@ Input email untuk login, password reset, dan route autentikasi dinormalisasi han
 | Login per IP / per akun | 20/menit / 10/menit |
 | Registrasi, lupa/reset password | 5/menit per IP dan 10/jam per email (request tanpa email dikelompokkan per IP) |
 | Konfirmasi password | 5/menit dan 20/jam per akun |
-| Kode MFA (verifikasi, aktivasi, nonaktif) | 5/menit dan 30/hari per akun; kegagalan dicatat `auth.mfa_failed` |
+| Kode MFA (verifikasi, aktivasi, nonaktif) | 5/menit dan 30/hari per akun; kegagalan dicatat `security.mfa_challenge_failed`, keberhasilan `security.mfa_challenge_succeeded` |
 | Lookup | 120/menit per pengguna/IP |
 | Search publik | 90/menit per IP |
 | Download | 30/menit per pengguna/IP |

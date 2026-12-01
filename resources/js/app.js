@@ -9,6 +9,7 @@ import './publishing';
 import { enhanceSourceChoices, enhanceDocuments } from './source-choice';
 import './work-wizard';
 import './ui-polish';
+import './motion';
 
 enhanceLookups(document);
 enhanceSourceChoices(document);
@@ -148,4 +149,26 @@ document.addEventListener('click', (event) => {
         const row = move.closest('[data-row]');
         if (row.previousElementSibling) row.parentElement.insertBefore(row, row.previousElementSibling);
     }
+});
+
+// Copy a block of text (e.g. a citation) and confirm on the button itself.
+document.querySelectorAll('[data-copy-target]').forEach((button) => {
+    const original = button.textContent;
+    button.addEventListener('click', async () => {
+        const source = document.getElementById(button.dataset.copyTarget);
+        if (!source) return;
+        try {
+            await navigator.clipboard.writeText(source.textContent.trim());
+            button.textContent = button.dataset.copiedLabel || 'Tersalin';
+            button.classList.add('is-done');
+        } catch {
+            const range = document.createRange();
+            range.selectNodeContents(source);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            button.textContent = 'Tekan Ctrl+C untuk menyalin';
+        }
+        window.setTimeout(() => { button.textContent = original; button.classList.remove('is-done'); }, 2400);
+    });
 });

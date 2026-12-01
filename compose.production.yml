@@ -14,6 +14,11 @@ x-app: &app
     - /tmp:size=64m,mode=1777
   security_opt:
     - no-new-privileges:true
+  healthcheck:
+    test: [CMD, php, -r, "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+    interval: 15s
+    timeout: 5s
+    retries: 5
   depends_on:
     mysql:
       condition: service_healthy
@@ -28,10 +33,14 @@ services:
     <<: *app
   worker:
     <<: *app
+    healthcheck:
+      disable: true
     command: [php, artisan, queue:work, database, --sleep=2, --tries=3, --timeout=60, --max-time=3600]
     stop_grace_period: 90s
   scheduler:
     <<: *app
+    healthcheck:
+      disable: true
     command: [php, artisan, schedule:work]
   web:
     image: osdj-repository-web:${RELEASE_TAG:-local}
@@ -78,6 +87,24 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    networks: [backend]
+  backup:
+    image: mysql:8.4
+    profiles: [backup]
+    entrypoint: [sh, /backup.sh]
+    environment:
+      DB_HOST: mysql
+      DB_DATABASE: ${DB_DATABASE:?Set DB_DATABASE}
+      DB_USERNAME: ${DB_USERNAME:?Set DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+    volumes:
+      - ./deploy/backup/backup.sh:/backup.sh:ro
+      - documents:/documents:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+    depends_on:
+      mysql:
+        condition: service_healthy
     networks: [backend]
   clamav:
     image: clamav/clamav:1.4

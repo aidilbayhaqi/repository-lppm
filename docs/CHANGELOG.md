@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.0 — 1 Desember 2026
+
+- Keamanan: bucket rate limit terpisah per fitur; konfirmasi password per akun (sebelumnya satu bucket global yang dapat dihabiskan request anonim); batas harian kode MFA dan log `auth.mfa_failed`; email pemberitahuan perubahan MFA; registrasi anti-enumerasi; escape wildcard pencarian; XML XLSX wajib UTF-8; re-encode gambar unggahan.
+- Moderasi referensi: dosen, penulis, jurnal, penerbit baru dari akun non-staf masuk antrean "Perlu ditinjau", tersembunyi dari halaman publik, dan memblokir penerbitan sampai disetujui.
+- Role reviewer sebagai peninjau baca-saja dengan catatan tinjauan; tombol Arsipkan kini tampil untuk pemilik draf (sebelumnya ability `archive` tidak terdefinisi).
+- Hapus akun mandiri dinonaktifkan. Perintah `repository:prune-registrations` terjadwal.
+- Tampilan: identitas warna maroon UMIBA, tipografi Source Serif 4 dan Source Sans 3 (self-hosted), beranda katalog dengan ringkasan koleksi dan indeks SINTA/Scopus, hasil pencarian berbentuk daftar katalog dengan filter aktif yang bisa dihapus, halaman karya dengan kutipan siap salin, dashboard "Perlu tindakan". Sekitar 1.800 baris CSS yang tidak terpakai dihapus.
+- Operasional: job backup Compose, healthcheck container app, batas Nginx untuk NAT kampus, GD di image, Pint di CI, file pengembangan tidak ikut image runtime.
+
 ## 1.6.0 — 13 November 2026
 
 - Form tiga tahap untuk jurnal, buku, dan HKI; metadata serta maksimal 5 PDF (total 20 MB) tersimpan dalam satu transaksi dengan pembersihan file saat gagal.

@@ -115,6 +115,7 @@
             @can('reopen', $work) @include('partials.workflow-action', ['action'=>'reopen','label'=>'Buka revisi','secondary'=>true]) @endcan
             @can('archive', $work) @include('partials.workflow-action', ['action'=>'archive','label'=>'Arsipkan','secondary'=>true]) @endcan
             @can('restore', $work) @include('partials.workflow-action', ['action'=>'restore','label'=>'Pulihkan karya','secondary'=>true]) @endcan
+            @can('note', $work) @include('partials.workflow-action', ['action'=>'note','label'=>'Tambah catatan tinjauan','secondary'=>true]) @endcan
         </div>
 
         {{-- Processing state --}}

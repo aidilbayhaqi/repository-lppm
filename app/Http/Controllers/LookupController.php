@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\LikePattern;
 use App\Support\ReferenceCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -30,6 +31,10 @@ class LookupController extends Controller
         $definition = ReferenceCatalog::get($entity);
         $label = $definition['title'];
         $query = $definition['model']::query()->select(['id', $label])->where('aktif', true);
+        if (! $request->user() && in_array($entity, ['dosen'], true)) {
+            // Unreviewed references stay out of anonymous discovery.
+            $query->where('needs_review', false);
+        }
         if ($entity === 'program-studi') {
             $query->whereHas('fakultas', fn ($faculty) => $faculty->where('aktif', true));
         }
@@ -39,9 +44,9 @@ class LookupController extends Controller
         }
         if (filled($data['q'] ?? null)) {
             $term = trim($data['q']);
-            $pattern = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term).'%';
+            $pattern = LikePattern::startsWith($term);
             $query->where(function ($query) use ($label, $pattern, $term): void {
-                $query->whereRaw($label." LIKE ? ESCAPE '!'", [$pattern]);
+                $query->whereRaw($label.LikePattern::CLAUSE, [$pattern]);
                 if (ctype_digit($term)) {
                     $query->orWhere('id', (int) $term);
                 }

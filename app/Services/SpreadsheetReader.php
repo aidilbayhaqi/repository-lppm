@@ -48,6 +48,11 @@ class SpreadsheetReader
 
     private function xml(string $value): \SimpleXMLElement
     {
+        // Only UTF-8 XML is accepted: a UTF-16 document would hide "<!DOCTYPE" from the check below.
+        if (str_starts_with($value, "\xFE\xFF") || str_starts_with($value, "\xFF\xFE") || str_contains($value, "\0")
+            || preg_match('/^\s*<\?xml[^>]*encoding\s*=\s*["\'](?!utf-8["\'])/i', $value) === 1) {
+            $this->invalid('XML dalam XLSX harus berenkode UTF-8.');
+        }
         if (stripos($value, '<!DOCTYPE') !== false || stripos($value, '<!ENTITY') !== false) {
             $this->invalid('XML dengan entity tidak diizinkan.');
         }

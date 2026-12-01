@@ -49,3 +49,6 @@ Thumbs.db
 *.pem
 *.key
 # END OSDJ RELEASE SAFETY
+
+# Local backup output from deploy/backup/backup.sh
+/backups/

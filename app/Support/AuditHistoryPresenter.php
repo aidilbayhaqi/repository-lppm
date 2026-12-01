@@ -32,6 +32,8 @@ class AuditHistoryPresenter
         'unpublish' => 'Karya ditarik',
         'archive' => 'Karya diarsipkan',
         'restore' => 'Karya dipulihkan',
+        'note' => 'Catatan tinjauan ditambahkan',
+        'reference_reviewed' => 'Data referensi disetujui',
     ];
 
     private const FIELDS = [

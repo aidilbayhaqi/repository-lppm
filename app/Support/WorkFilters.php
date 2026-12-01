@@ -32,7 +32,7 @@ final class WorkFilters
             'programs' => LookupOptions::initial(ProgramStudi::active()->select(['id', 'nama']), 'nama', [request('program_studi_id')]),
             'faculties' => LookupOptions::initial(Fakultas::active()->select(['id', 'nama_fakultas']), 'nama_fakultas', [request('fakultas_id')]),
             'indexers' => LookupOptions::initial(Pengindeks::active()->select(['id', 'nama']), 'nama', [request('pengindeks_id')]),
-            'lecturers' => LookupOptions::initial(Dosen::active()->select(['id', 'nama']), 'nama', [request('dosen_id')]),
+            'lecturers' => LookupOptions::initial(Dosen::active()->reviewed()->select(['id', 'nama']), 'nama', [request('dosen_id')]),
         ];
     }
 }

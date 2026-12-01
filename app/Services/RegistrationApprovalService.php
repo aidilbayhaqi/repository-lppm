@@ -24,7 +24,7 @@ final class RegistrationApprovalService
         'peneliti_eksternal' => 'Penulis / peneliti eksternal',
         'operator' => 'Operator LPPM',
         'verifier' => 'Verifier publikasi',
-        'reviewer' => 'Reviewer',
+        'reviewer' => 'Peninjau (baca-saja)',
     ];
 
     public function approve(RegistrationRequest $request, User $actor, array $input): void

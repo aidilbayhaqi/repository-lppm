@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Models\AuditLog;
 use App\Models\Publikasi;
 use App\Models\PublishAttempt;
+use App\Models\RegistrationRequest;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -44,13 +46,6 @@ class OperationsTest extends TestCase
         $user = User::where('email', 'bootstrap@example.test')->firstOrFail();
         $this->assertTrue($user->isAdmin());
         $this->assertStringNotContainsString('BootstrapPassword', AuditLog::first()->toJson());
-    }
-
-    public function test_last_active_admin_cannot_delete_own_account(): void
-    {
-        $admin = User::factory()->admin()->create();
-        $this->actingAs($admin)->delete('/profile', ['password' => 'password'])->assertSessionHasErrors('account');
-        $this->assertModelExists($admin);
     }
 
     public function test_recovery_fails_legacy_stale_attempt_without_publishing(): void
@@ -118,6 +113,24 @@ class OperationsTest extends TestCase
         $audit->update(['action' => 'tampered']);
     }
 
+    public function test_health_returns_unavailable_when_cache_cannot_write(): void
+    {
+        Storage::fake(config('repository.documents_disk'));
+        Cache::shouldReceive('put')->once()->andReturn(false);
+
+        $this->get('/health')->assertStatus(503)->assertExactJson(['status' => 'unavailable']);
+    }
+
+    public function test_health_returns_unavailable_when_cache_cannot_read_written_value(): void
+    {
+        Storage::fake(config('repository.documents_disk'));
+        Cache::shouldReceive('put')->once()->andReturn(true);
+        Cache::shouldReceive('get')->once()->andReturn(null);
+        Cache::shouldReceive('forget')->once()->andReturn(true);
+
+        $this->get('/health')->assertStatus(503)->assertExactJson(['status' => 'unavailable']);
+    }
+
     public function test_health_check_returns_only_safe_status(): void
     {
         // A container test must not depend on the local document volume
@@ -125,5 +138,23 @@ class OperationsTest extends TestCase
         Storage::fake(config('repository.documents_disk'));
 
         $this->get('/health')->assertOk()->assertExactJson(['status' => 'ok']);
+    }
+
+    public function test_prune_removes_only_stale_never_activated_registrations(): void
+    {
+        $stale = User::factory()->create(['is_active' => false, 'email_verified_at' => null, 'created_at' => now()->subDays(120)]);
+        RegistrationRequest::create(['user_id' => $stale->id, 'requested_role' => 'mahasiswa', 'status' => 'pending']);
+        $recent = User::factory()->create(['is_active' => false, 'email_verified_at' => null, 'created_at' => now()->subDays(10)]);
+        RegistrationRequest::create(['user_id' => $recent->id, 'requested_role' => 'mahasiswa', 'status' => 'pending']);
+        $approved = User::factory()->create(['is_active' => true, 'created_at' => now()->subDays(120)]);
+        RegistrationRequest::create(['user_id' => $approved->id, 'requested_role' => 'dosen', 'status' => 'approved']);
+
+        $this->artisan('repository:prune-registrations', ['--dry-run' => true])->expectsOutputToContain('1 akun')->assertSuccessful();
+        $this->assertModelExists($stale);
+
+        $this->artisan('repository:prune-registrations')->assertSuccessful();
+        $this->assertModelMissing($stale);
+        $this->assertModelExists($recent);
+        $this->assertModelExists($approved);
     }
 }

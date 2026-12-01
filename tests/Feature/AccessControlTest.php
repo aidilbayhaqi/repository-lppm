@@ -39,7 +39,6 @@ class AccessControlTest extends TestCase
         $this->assertFalse(Gate::forUser($user)->allows('publish', $work));
     }
 
-
     public function test_reviewer_is_read_only_and_cannot_manage_accounts_or_verify_publications(): void
     {
         $reviewer = User::factory()->create(['role' => 'reviewer']);
@@ -135,14 +134,28 @@ class AccessControlTest extends TestCase
         $this->get(route('admin.works.show', ['publikasi', $work->id]))->assertForbidden();
     }
 
-    public function test_reviewer_still_cannot_access_unassigned_publication_or_mutate_workflow(): void
+    public function test_reviewer_reads_the_verification_queue_and_adds_notes_without_changing_status(): void
     {
         $reviewer = User::factory()->create(['role' => 'reviewer']);
         $work = Publikasi::factory()->draft()->create(['repository_status' => 'pending_verification']);
+        $draft = Publikasi::factory()->draft()->create();
 
-        $this->actingAs($reviewer)->get(route('admin.works.show', ['publikasi', $work->id]))->assertForbidden();
+        $this->actingAs($reviewer)->get(route('admin.works.show', ['publikasi', $work->id]))->assertOk();
+        $this->get(route('admin.works.show', ['publikasi', $draft->id]))->assertForbidden();
+
+        $version = $work->fresh()->lock_version;
         $this->post(route('admin.works.workflow', ['publikasi', $work->id]), [
-            'action' => 'approve', 'lock_version' => $work->fresh()->lock_version,
+            'action' => 'note', 'notes' => 'Abstrak perlu diperjelas.', 'lock_version' => $version,
+        ])->assertSessionHasNoErrors()->assertRedirect(route('admin.works.show', ['publikasi', $work->id]));
+        $this->assertDatabaseHas('audit_logs', ['subject_id' => $work->id, 'action' => 'note', 'user_id' => $reviewer->id]);
+        $this->assertSame('pending_verification', $work->fresh()->repository_status);
+        $this->assertSame($version, $work->fresh()->lock_version);
+
+        $this->post(route('admin.works.workflow', ['publikasi', $work->id]), [
+            'action' => 'approve', 'lock_version' => $version,
+        ])->assertForbidden();
+        $this->post(route('admin.works.workflow', ['publikasi', $draft->id]), [
+            'action' => 'note', 'notes' => 'Tidak boleh.', 'lock_version' => $draft->fresh()->lock_version,
         ])->assertForbidden();
         $this->get(route('admin.users.index'))->assertForbidden();
     }

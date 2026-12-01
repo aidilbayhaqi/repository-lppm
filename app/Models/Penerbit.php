@@ -24,12 +24,14 @@ class Penerbit extends Model
         'kota',
         'negara',
         'aktif',
+        'needs_review',
     ];
 
     protected function casts(): array
     {
         return [
             'aktif' => 'boolean',
+            'needs_review' => 'boolean',
         ];
     }
 
@@ -47,6 +49,12 @@ class Penerbit extends Model
             Buku::class,
             'penerbit_id'
         );
+    }
+
+    /** Records still waiting for staff review are hidden from public pages. */
+    public function scopeReviewed(Builder $query): Builder
+    {
+        return $query->where('needs_review', false);
     }
 
     public function scopeActive(Builder $query): Builder

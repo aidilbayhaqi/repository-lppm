@@ -7,8 +7,9 @@ COPY vite.config.js tailwind.config.js ./
 RUN npm run build
 
 FROM php:8.4-fpm-bookworm AS php-base
-RUN apt-get update && apt-get install -y --no-install-recommends libzip-dev libonig-dev libxml2-dev libicu-dev libsqlite3-dev unzip \
-    && docker-php-ext-install -j2 pdo_mysql pdo_sqlite mbstring bcmath zip intl pcntl opcache \
+RUN apt-get update && apt-get install -y --no-install-recommends libzip-dev libonig-dev libxml2-dev libicu-dev libsqlite3-dev libpng-dev libjpeg62-turbo-dev unzip \
+    && docker-php-ext-configure gd --with-jpeg \
+    && docker-php-ext-install -j2 pdo_mysql pdo_sqlite mbstring bcmath zip intl pcntl opcache gd \
     && pecl install redis-6.3.0 && docker-php-ext-enable redis \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /var/www/html
@@ -18,7 +19,9 @@ COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --prefer-dist --no-progress --no-scripts --optimize-autoloader
 COPY . .
-RUN composer dump-autoload --no-dev --classmap-authoritative --no-scripts \
+# Development-only material never ships in the runtime image.
+RUN rm -rf tests AGENTS.md CLAUDE.md boost.json \
+    && composer dump-autoload --no-dev --classmap-authoritative --no-scripts \
     && php artisan package:discover --no-interaction
 
 FROM php-base AS app

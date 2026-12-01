@@ -3,7 +3,6 @@
 use App\Http\Middleware\EnsureActive;
 use App\Http\Middleware\EnsureMfa;
 use App\Http\Middleware\FreshPasswordConfirmation;
-use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecureSession;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -26,7 +25,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'active' => EnsureActive::class,
             'fresh-password' => FreshPasswordConfirmation::class,
-            'role' => RoleMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

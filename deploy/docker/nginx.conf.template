@@ -3,7 +3,9 @@ upstream repository_php {
     server app1:9000 max_fails=3 fail_timeout=15s;
     server app2:9000 max_fails=3 fail_timeout=15s;
 }
-limit_req_zone $binary_remote_addr zone=requests:10m rate=15r/s;
+# Campus users often share one NAT address; keep the edge limit generous and let
+# Laravel's per-route limiters handle abuse of individual endpoints.
+limit_req_zone $binary_remote_addr zone=requests:10m rate=30r/s;
 server_tokens off;
 
 server {
@@ -26,6 +28,8 @@ server {
     ssl_certificate /etc/nginx/tls/fullchain.pem;
     ssl_certificate_key /etc/nginx/tls/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
     root /var/www/html/public;
     index index.php;
     charset utf-8;
@@ -37,7 +41,7 @@ server {
 
     location / { try_files $uri $uri/ /index.php?$query_string; }
     location = /index.php {
-        limit_req zone=requests burst=40 nodelay;
+        limit_req zone=requests burst=80 nodelay;
         limit_req_status 429;
         include fastcgi_params;
         fastcgi_param SCRIPT_FILENAME /var/www/html/public/index.php;

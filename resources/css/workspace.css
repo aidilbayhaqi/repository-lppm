@@ -1,0 +1,269 @@
+/*
+ * Workspace (ruang kerja): readable sizes, quieter chrome, and the dashboard
+ * action list. Legacy layout rules still provide the grid and sidebar shell.
+ */
+
+.workspace-body {
+    background: var(--canvas);
+    font-size: 15px;
+}
+.workspace-main {
+    background: var(--canvas);
+}
+.workspace-header {
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+}
+.header-parent,
+.header-current {
+    font-size: 14px;
+}
+
+/* Sidebar */
+.sidebar {
+    background: var(--paper);
+    border-right: 1px solid var(--line);
+}
+.nav-caption {
+    margin: 20px 12px 6px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.sidebar .nav-link,
+.nav-group > summary {
+    min-height: 40px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--label);
+}
+.sidebar .nav-link.active,
+.sidebar .nav-link[aria-current='page'] {
+    background: var(--brand-tint);
+    color: var(--brand);
+    font-weight: 650;
+    box-shadow: inset 3px 0 0 var(--brand);
+}
+.nav-submenu .nav-link {
+    min-height: 34px;
+    font-size: 14px;
+}
+.sidebar-foot a,
+.sidebar-foot small {
+    font-size: 14px;
+}
+.user-name {
+    font-size: 14px;
+}
+.user-name small {
+    font-size: 13px;
+    text-transform: capitalize;
+}
+
+/* Page heading */
+.page-heading p {
+    font-size: 15px;
+}
+
+/* Tables: 14px body, quiet header band, row hover for scanning. */
+table {
+    font-size: 14px;
+}
+th {
+    padding: 10px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+}
+td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--line);
+}
+tbody tr:hover td {
+    background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+.table-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+}
+a.table-title:hover {
+    color: var(--brand);
+}
+.table-title small,
+.activity-work small,
+.work-list-title small {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 400;
+}
+.empty-cell {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.panel-heading p,
+.activity-date,
+.chart-period {
+    font-size: 14px;
+}
+.status-list strong {
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+}
+.theme-picker select {
+    width: auto;
+    font-size: 14px;
+}
+.work-list-action {
+    white-space: nowrap;
+}
+
+/* Dashboard figures */
+.dashboard-stats {
+    margin: 0 0 24px;
+    gap: 16px;
+}
+.dashboard-stats > div {
+    padding: 18px 20px;
+}
+.dashboard-stats dt {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+.dashboard-stats dd {
+    margin: 4px 0 0;
+    font-size: 30px;
+    font-weight: 650;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+.dashboard-grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+/* Action list: one row per thing waiting on this user. */
+.action-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+}
+.action-list a {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+}
+.action-list a:hover .action-text strong {
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.action-count {
+    display: grid;
+    place-items: center;
+    height: 40px;
+    border-radius: var(--radius-control);
+    background: var(--brand-tint);
+    color: var(--brand);
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.action-text strong {
+    display: block;
+    font-size: 15px;
+}
+.action-text small {
+    display: block;
+    color: var(--muted);
+    font-size: 14px;
+}
+.action-list .icon {
+    color: var(--muted);
+}
+.action-list .is-clear .action-count {
+    background: var(--surface);
+    color: var(--muted);
+}
+.action-list .is-clear .action-text strong {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+/* Reference administration */
+.reference-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.reference-toolbar .toolbar {
+    margin: 0;
+}
+.segmented {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+}
+.segmented a {
+    padding: 6px 12px;
+    border-radius: 4px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+.segmented a[aria-current='page'] {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: var(--shadow-raised);
+}
+.row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+}
+.row-actions form {
+    margin: 0;
+}
+
+/* Forms in the workspace */
+.form-field label,
+.filter-field label {
+    font-size: 14px;
+}
+.helper {
+    font-size: 14px;
+}
+
+@media (max-width: 1100px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 700px) {
+    .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .dashboard-stats dd {
+        font-size: 24px;
+    }
+    .action-list a {
+        grid-template-columns: 44px minmax(0, 1fr);
+    }
+    .action-list .icon {
+        display: none;
+    }
+}

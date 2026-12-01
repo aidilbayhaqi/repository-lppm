@@ -17,7 +17,14 @@ class ProfileCoverFeatureTest extends TestCase
 
     private function png(): UploadedFile
     {
-        // A genuine 1x1 PNG; no GD extension required to construct the fixture.
+        // A genuine 1x1 RGBA PNG with valid CRC and zlib checksums, so GD can decode it.
+        return UploadedFile::fake()->createWithContent('cover.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOoFjP4DwADkgHB02k9iwAAAABJRU5ErkJggg=='));
+    }
+
+    private function corruptPng(): UploadedFile
+    {
+        // Valid PNG signature and header, but the IDAT zlib checksum is wrong: it passes
+        // MIME sniffing and must still be rejected when the image is re-encoded.
         return UploadedFile::fake()->createWithContent('cover.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9aN7SWUAAAAASUVORK5CYII='));
     }
 
@@ -78,5 +85,19 @@ class ProfileCoverFeatureTest extends TestCase
             'cover' => $this->png(), 'lock_version' => $work->lock_version + 1,
         ])->assertSessionHasErrors('cover');
         $this->assertDatabaseCount('work_covers', 0);
+    }
+
+    public function test_cover_that_cannot_be_decoded_is_rejected(): void
+    {
+        if (! function_exists('imagecreatefromstring')) {
+            $this->markTestSkipped('ext-gd is required to re-encode uploaded images.');
+        }
+        Storage::fake(config('repository.documents_disk', 'local'));
+        $actor = User::factory()->admin()->create();
+        $work = Publikasi::factory()->draft()->create(['created_by' => $actor->id])->refresh();
+        $this->actingAs($actor)->post(route('admin.works.cover.store', ['publikasi', $work->id]), [
+            'cover' => $this->corruptPng(), 'lock_version' => $work->lock_version,
+        ])->assertSessionHasErrors('cover');
+        $this->assertNull($work->fresh()->cover);
     }
 }

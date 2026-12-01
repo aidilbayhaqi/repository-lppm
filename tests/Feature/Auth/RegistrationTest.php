@@ -8,7 +8,6 @@ use App\Models\ProgramStudi;
 use App\Models\RegistrationRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -46,7 +45,10 @@ class RegistrationTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'student@example.test']);
 
         $this->post('/register', $this->payload())->assertRedirect(route('login'));
-        $this->post('/register', $this->payload())->assertSessionHasErrors('email');
+        $first = session('status');
+        $this->post('/register', $this->payload())->assertRedirect(route('login'))
+            ->assertSessionHasNoErrors()->assertSessionHas('status', $first);
+        $this->assertSame(1, User::where('email', 'student@example.test')->count());
     }
 
     public function test_superadmin_approves_mahasiswa_and_creates_author_reference(): void
@@ -160,7 +162,6 @@ class RegistrationTest extends TestCase
         $this->assertSame('pending', $registration->fresh()->status);
         $this->assertFalse($registration->user->fresh()->is_active);
     }
-
 
     public function test_registration_shows_two_cards_and_staff_role_requests(): void
     {

@@ -13,6 +13,7 @@ use App\Models\Pengindeks;
 use App\Models\Penulis;
 use App\Models\ProgramStudi;
 use App\Models\TingkatPengindeksan;
+use App\Support\LikePattern;
 use App\Support\OptimisticLock;
 use App\Support\ReferenceCatalog;
 use Illuminate\Database\QueryException;
@@ -26,14 +27,23 @@ use Illuminate\View\View;
 
 class ReferenceController extends Controller
 {
+    /** Entities that can be created from the work form and therefore pass through review. */
+    public const REVIEWABLE = ['dosen', 'penulis', 'jurnal', 'penerbit'];
+
     public function index(Request $request, string $entity): View
     {
         Gate::authorize('manage-reference');
         $definition = ReferenceCatalog::get($entity);
-        $q = $request->validate(['q' => ['nullable', 'string', 'max:150']])['q'] ?? '';
-        $records = $definition['model']::when($q, fn ($query) => $query->where($definition['title'], 'like', '%'.$q.'%'))->orderBy($definition['title'])->paginate(20)->withQueryString();
+        $filters = $request->validate(['q' => ['nullable', 'string', 'max:150'], 'review' => ['nullable', 'in:pending']]);
+        $q = $filters['q'] ?? '';
+        $reviewable = in_array($entity, self::REVIEWABLE, true);
+        $pendingReview = $reviewable ? $definition['model']::where('needs_review', true)->count() : 0;
+        $records = $definition['model']::query()
+            ->when($q, fn ($query) => $query->whereRaw($definition['title'].LikePattern::CLAUSE, [LikePattern::contains($q)]))
+            ->when($reviewable && ($filters['review'] ?? null) === 'pending', fn ($query) => $query->where('needs_review', true))
+            ->orderBy($definition['title'])->paginate(20)->withQueryString();
 
-        return view('admin.reference.index', compact('entity', 'definition', 'records'));
+        return view('admin.reference.index', compact('entity', 'definition', 'records', 'reviewable', 'pendingReview'));
     }
 
     /** Status endpoint for master reference records; never resolves through WorkType. */
@@ -101,6 +111,28 @@ class ReferenceController extends Controller
         }, 3);
 
         return redirect()->route('admin.reference.index', $entity)->with('success', 'Data berhasil disimpan.');
+    }
+
+    public function review(Request $request, string $entity, int $id): RedirectResponse
+    {
+        Gate::authorize('manage-reference');
+        abort_unless(in_array($entity, self::REVIEWABLE, true), 404);
+        $definition = ReferenceCatalog::get($entity);
+        $input = $request->validate(['lock_version' => ['required', 'integer', 'min:0']]);
+        DB::transaction(function () use ($request, $definition, $id, $input) {
+            $record = $definition['model']::lockForUpdate()->findOrFail($id);
+            Gate::forUser($request->user()->fresh())->authorize('manage-reference');
+            OptimisticLock::check($record, (int) $input['lock_version']);
+            if (! $record->needs_review) {
+                return;
+            }
+            $record->needs_review = false;
+            $record->lock_version = (int) $record->lock_version + 1;
+            $record->save();
+            AuditLog::record($record, $request->user(), 'reference_reviewed', ['needs_review' => true], ['needs_review' => false]);
+        }, 3);
+
+        return back()->with('success', 'Data referensi disetujui dan dapat tampil di halaman publik.');
     }
 
     public function destroy(Request $request, string $entity, int $id): RedirectResponse

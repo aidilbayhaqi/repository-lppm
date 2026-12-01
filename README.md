@@ -1,6 +1,6 @@
 # OSDJ LPPM — Repositori Akademik UMIBA
 
-**Rilis 1.6.0 — kandidat staging, 13 November 2026.** Laravel/Blade untuk jurnal, buku, dan kekayaan intelektual. Form kini terdiri dari tiga tahap, referensi menjadi rekomendasi, penulis/dosen baru dapat ditambahkan dengan NIDN, dan PDF dapat diunggah bersama metadata. Template Excel mendukung input nama baru. Logo Universitas Mitra Bangsa dan navigasi publik diperbarui. Alur penerbitan langsung dari source pengguna dipertahankan. Lihat [VALIDATION](docs/VALIDATION.md) untuk hasil pengujian dan batas kesiapan deployment.
+**Rilis 1.7.0 — kandidat staging, 1 Desember 2026.** Laravel/Blade untuk jurnal, buku, dan kekayaan intelektual. Rilis ini menutup temuan audit keamanan 1 Desember 2026 (rate limit, MFA, moderasi referensi, role reviewer) dan memperbarui tampilan publik serta ruang kerja. Rincian ada di [CHANGELOG](docs/CHANGELOG.md) dan [SECURITY](docs/SECURITY.md).
 
 Untuk Docker lokal tanpa domain/HTTPS, ikuti [DOCKER_LOCAL.md](docs/DOCKER_LOCAL.md). Profil production tetap tersedia terpisah.
 

@@ -1,0 +1,464 @@
+/*
+ * Foundation: brand tokens, type, and shared controls.
+ * Imported last so it is the single source of truth for colour and type.
+ * Older stylesheets still read the legacy variable names (--blue, --ink, ...),
+ * which are mapped here onto the UMIBA palette.
+ */
+
+@font-face {
+    font-family: 'Source Serif 4';
+    font-style: normal;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url('../fonts/source-serif-4-latin-opsz-normal.woff2') format('woff2-variations');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Source Serif 4';
+    font-style: normal;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url('../fonts/source-serif-4-latin-ext-opsz-normal.woff2') format('woff2-variations');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Source Serif 4';
+    font-style: italic;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url('../fonts/source-serif-4-latin-opsz-italic.woff2') format('woff2-variations');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Source Serif 4';
+    font-style: italic;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url('../fonts/source-serif-4-latin-ext-opsz-italic.woff2') format('woff2-variations');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Source Sans 3';
+    font-style: normal;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url('../fonts/source-sans-3-latin-wght-normal.woff2') format('woff2-variations');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Source Sans 3';
+    font-style: normal;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url('../fonts/source-sans-3-latin-ext-wght-normal.woff2') format('woff2-variations');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Source Sans 3';
+    font-style: italic;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url('../fonts/source-sans-3-latin-wght-italic.woff2') format('woff2-variations');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+    /* UMIBA palette: maroon from the emblem, ribbon blue for data links. */
+    --brand: #7b1630;
+    --brand-deep: #5c0f23;
+    --brand-tint: #f7ecef;
+    --info: #2f5d8c;
+    --info-tint: #eaf1f8;
+    --success: #1f6b4f;
+    --success-tint: #e8f3ee;
+    --warning: #8a5a12;
+    --warning-tint: #fbf1df;
+    --danger: #a3242f;
+    --danger-tint: #fbeaec;
+    --canvas: #f3f4f6;
+
+    --ink: #1c2230;
+    --muted: #5b6474;
+    --label: #353d4c;
+    --paper: #ffffff;
+    --surface: #f6f7f9;
+    --line: #dde1e7;
+    --field-line: #c3c9d3;
+    --on-accent: #ffffff;
+
+    /* Legacy aliases read by older stylesheets. */
+    --blue: var(--brand);
+    --blue-hover: var(--brand-deep);
+    --blue-soft: var(--brand-tint);
+    --teal: var(--success);
+    --amber: var(--warning);
+
+    --font-ui: 'Source Sans 3', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-text: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --radius: 8px;
+    --radius-control: 6px;
+    --shadow-raised: 0 1px 2px rgb(28 34 48 / 0.06), 0 4px 12px rgb(28 34 48 / 0.06);
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    --brand: #e58aa1;
+    --brand-deep: #f2b3c3;
+    --brand-tint: #3a1d26;
+    --info: #8fb6dd;
+    --info-tint: #1d2a38;
+    --success: #7fc8a8;
+    --success-tint: #17302a;
+    --warning: #e0b770;
+    --warning-tint: #33281a;
+    --danger: #f08b95;
+    --danger-tint: #3a1d21;
+    --canvas: #12151b;
+
+    --ink: #e8eaef;
+    --muted: #a0a8b6;
+    --label: #cfd4dd;
+    --paper: #1a1e26;
+    --surface: #161a21;
+    --line: #2c323d;
+    --field-line: #454d5b;
+    --on-accent: #1a1016;
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px rgb(0 0 0 / 0.3);
+    color-scheme: dark;
+}
+
+body {
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink);
+    font-feature-settings: 'kern', 'liga';
+}
+.public-body {
+    font-size: 16px;
+}
+
+h1,
+h2,
+h3 {
+    letter-spacing: -0.01em;
+    font-weight: 650;
+}
+.public-body h1,
+.public-body h2,
+.page-heading h1,
+.work-title {
+    font-family: var(--font-text);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+/* Section labels stay quiet: sentence case, no tracking. */
+.eyebrow {
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+}
+
+/* Buttons */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 18px;
+    border: 1px solid var(--brand);
+    border-radius: var(--radius-control);
+    background: var(--brand);
+    color: var(--on-accent);
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.2;
+    box-shadow: none;
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+.button:hover {
+    background: var(--brand-deep);
+    border-color: var(--brand-deep);
+    color: var(--on-accent);
+}
+.button-small {
+    min-height: 34px;
+    padding: 0 14px;
+    font-size: 14px;
+}
+.button-secondary,
+.button-outline {
+    background: var(--paper);
+    color: var(--ink);
+    border-color: var(--field-line);
+}
+.button-secondary:hover,
+.button-outline:hover {
+    background: var(--surface);
+    border-color: var(--muted);
+    color: var(--ink);
+}
+.text-button {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--brand);
+    font-weight: 600;
+}
+.arrow-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--brand);
+    font-weight: 600;
+}
+.arrow-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Fields */
+input:not([type='checkbox'], [type='radio'], [type='file'], [type='hidden']),
+select,
+textarea {
+    border-color: var(--field-line);
+    border-radius: var(--radius-control);
+    background-color: var(--paper);
+    color: var(--ink);
+}
+input:not([type='checkbox'], [type='radio'], [type='file']):focus,
+select:focus,
+textarea:focus {
+    border-color: var(--brand);
+    outline: 2px solid color-mix(in srgb, var(--brand) 25%, transparent);
+    outline-offset: 0;
+}
+
+/* Panels */
+.panel {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    box-shadow: none;
+}
+
+/* Status badges: a tinted pill whose colour encodes lifecycle stage. */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--label);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+.badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.badge-published,
+.badge-verified {
+    background: var(--success-tint);
+    color: var(--success);
+}
+.badge-submitted,
+.badge-pending_verification,
+.badge-publishing {
+    background: var(--warning-tint);
+    color: var(--warning);
+}
+.badge-revision_required,
+.badge-publish_failed {
+    background: var(--danger-tint);
+    color: var(--danger);
+}
+.badge-draft,
+.badge-unpublished,
+.badge-archived {
+    background: var(--surface);
+    color: var(--muted);
+}
+:root[data-theme="dark"] .badge {
+    border: 0;
+}
+
+/* Indexing tags: SINTA and Scopus read as data, not decoration. */
+.journal-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.journal-tag,
+.record-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--paper);
+    color: var(--label);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+.record-tag--sinta {
+    border-color: color-mix(in srgb, var(--brand) 35%, var(--line));
+    color: var(--brand);
+}
+.record-tag--scopus {
+    border-color: color-mix(in srgb, var(--info) 35%, var(--line));
+    color: var(--info);
+}
+.record-tag--pdf {
+    border-color: color-mix(in srgb, var(--success) 35%, var(--line));
+    color: var(--success);
+}
+
+/* Definition lists: sentence-case terms instead of tracked capitals. */
+dl dt {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+dl dd {
+    font-size: 15px;
+}
+
+/* Tables */
+table th {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* Pagination: brand-coloured current page, quiet neighbours, same in both themes. */
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+}
+.pager-summary {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+.pager-summary strong {
+    color: var(--ink);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.pager-pages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.pager-page,
+.pager-step,
+.pager-gap,
+.pager-position {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    color: var(--label);
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+a.pager-page,
+a.pager-step {
+    border-color: var(--line);
+    background: var(--paper);
+}
+a.pager-page:hover,
+a.pager-step:hover {
+    border-color: var(--brand);
+    background: var(--brand-tint);
+    color: var(--brand);
+}
+.pager-page.is-current {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: var(--on-accent);
+}
+.pager-step[aria-disabled='true'] {
+    border-color: var(--line);
+    color: var(--muted);
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+.pager-gap,
+.pager-position {
+    min-width: auto;
+    color: var(--muted);
+    font-weight: 500;
+}
+.pagination-wrap {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+.pagination-wrap:empty {
+    display: none;
+}
+.history-pagination {
+    font-size: 14px;
+}
+@media (max-width: 560px) {
+    .pager-pages li:has(.pager-page:not(.is-current)) {
+        display: none;
+    }
+}
+
+/* Review queue marker used in reference administration. */
+.review-flag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 8px;
+    border-radius: 4px;
+    background: var(--warning-tint);
+    color: var(--warning);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

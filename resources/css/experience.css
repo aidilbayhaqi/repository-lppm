@@ -167,13 +167,6 @@
     background: var(--blue);
     border-color: transparent;
 }
-.workflow-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 16px;
-    margin-top: 20px;
-}
 .workflow-form {
     display: flex;
     flex-direction: column;

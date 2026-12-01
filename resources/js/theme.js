@@ -9,6 +9,9 @@ const apply = (value) => {
 };
 apply(root.dataset.themePreference || 'system');
 pickers.forEach((picker) => picker.addEventListener('change', () => {
+    // Ease the colour change only for a user-initiated switch.
+    root.classList.add('theme-transition');
+    window.setTimeout(() => root.classList.remove('theme-transition'), 320);
     apply(picker.value);
     try { localStorage.setItem('repository-theme', picker.value); } catch {}
 }));

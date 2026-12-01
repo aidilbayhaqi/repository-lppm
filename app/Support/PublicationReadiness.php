@@ -8,7 +8,7 @@ final class PublicationReadiness
 {
     public static function evaluate(Publikasi $work): array
     {
-        $work->loadMissing(['penulis', 'dokumen']);
+        $work->loadMissing(['penulis.dosen', 'dokumen', 'jurnal']);
 
         $hasAuthors = $work->penulis->isNotEmpty();
         $scanRequired = (bool) config('repository.scan_required');
@@ -40,6 +40,13 @@ final class PublicationReadiness
                     true
                 ),
                 'detail' => 'Status harus Terverifikasi atau Gagal terbit untuk mencoba ulang.',
+            ],
+            [
+                'label' => 'Referensi baru ditinjau',
+                'passed' => $work->penulis->every(
+                    fn ($author) => ! $author->needs_review && ! $author->dosen?->needs_review
+                ) && ! $work->jurnal?->needs_review,
+                'detail' => 'Penulis, dosen, atau jurnal yang ditambahkan dari form karya harus disetujui di Data Referensi.',
             ],
             [
                 'label' => 'Status arsip',

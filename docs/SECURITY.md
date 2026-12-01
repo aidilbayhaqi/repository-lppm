@@ -30,18 +30,24 @@ Email verifikasi dan reset dikirim melalui queue setelah transaksi commit. Panta
 
 Remember me memakai token recall Laravel; password tidak disimpan di localStorage atau JavaScript. Login tanpa checkbox tidak membuat cookie recall baru. Sesi hasil recall diganti ID-nya dan tidak dianggap sebagai konfirmasi password. Akun nonaktif, token berubah, atau batas server kedaluwarsa tidak boleh membentuk sesi baru. Perubahan password/email/peran/keaktifan merotasi token; logout Laravel juga merotasi token recall akun. Implementasi token Laravel bersifat per akun, belum menyediakan daftar atau pencabutan token per perangkat. Pada perangkat bersama, jangan centang Remember me.
 
+Input email untuk login, password reset, dan route autentikasi dinormalisasi hanya jika bertipe string. Nilai array atau objek dipertahankan untuk ditolak oleh validation layer, bukan di-cast ke string dalam rate limiter (mencegah exception sebelum validasi). Input tidak valid memakai bucket throttling akun bersama dan tetap terkena batas per IP.
+
 ## Rate limit
 
 | Kegiatan | Batas aplikasi |
 | --- | --- |
 | Login gagal email+IP | 5/menit |
 | Login per IP / per akun | 20/menit / 10/menit |
-| Registrasi, reset, konfirmasi password | 5/menit per IP dan 10/jam per akun |
-| Lookup | 120/menit per IP |
+| Registrasi, lupa/reset password | 5/menit per IP dan 10/jam per email (request tanpa email dikelompokkan per IP) |
+| Konfirmasi password | 5/menit dan 20/jam per akun |
+| Kode MFA (verifikasi, aktivasi, nonaktif) | 5/menit dan 30/hari per akun; kegagalan dicatat `security.mfa_challenge_failed`, keberhasilan `security.mfa_challenge_succeeded` |
+| Lookup | 120/menit per pengguna/IP |
 | Search publik | 90/menit per IP |
-| Download | 30/menit per IP |
-| Workflow dan upload | 20/menit per IP |
-| Preview import | 10/menit per IP |
+| Download | 30/menit per pengguna/IP |
+| Workflow, upload dokumen, sampul | 20/menit per pengguna, terpisah per fitur |
+| Preview import | 10/menit per pengguna |
+
+Setiap limiter memiliki bucket sendiri (prefix per fitur). Sebelum 1.7, semua `throttle:N,1` berbagi satu counter per pengguna/IP sehingga lookup dapat menghabiskan kuota upload, dan request tanpa email berbagi satu bucket global konfirmasi password. Keduanya sudah diperbaiki dan dilindungi `tests/Feature/RateLimitIsolationTest.php`.
 
 Limiter memakai cache Redis bersama pada production. Nginx membatasi burst tambahan. Kampus dengan NAT bersama perlu menyesuaikan batas berdasarkan pengukuran; jangan menonaktifkan limiter pada production untuk mengejar benchmark.
 
@@ -56,6 +62,8 @@ Audit model menolak update/delete dan tidak menyimpan password/hash/token. Ini t
 ### Referensi langsung dari form
 
 Pembuatan referensi hanya dijalankan setelah policy dan versi karya diperiksa, di dalam transaksi. Field akun/role/user_id dan key deduplikasi tidak diterima dari nested author input. Dosen baru membutuhkan NIDN 10 digit; NIDN yang sudah dipakai dengan nama berbeda ditolak. Data lama tidak ditimpa atau diaktifkan kembali otomatis. Unique entry_key dan unique NIDN membantu mencegah duplikasi permintaan bersamaan; pengujian race MySQL nyata tetap diperlukan pada staging.
+
+Referensi yang dibuat akun non-staf dari form karya (dosen, penulis, jurnal, penerbit) disimpan dengan `needs_review = true`: tidak tampil di direktori dan halaman profil publik, tidak muncul di lookup anonim, dan karya yang memakainya tidak dapat diterbitkan sampai operator menyetujuinya di Data Referensi. Referensi dari staf atau import staf langsung dianggap tertinjau.
 
 Admin boleh memverifikasi karya sendiri hanya dengan alasan wajib dan audit khusus; verifier tetap dilarang. Ini merupakan pengecualian peran yang eksplisit, bukan pencabutan pemeriksaan status atau lock_version. Keputusan institusi yang membutuhkan dua orang berbeda tetap memerlukan penggunaan verifier independen.
 
@@ -101,3 +109,12 @@ Log production berisi request ID, user ID, nama route, metode, status, dan duras
 TLS, firewall, patch server, backup terenkripsi, restore test, monitoring, dan pengelolaan secret tetap tanggung jawab deployment. MFA/SSO admin **belum diimplementasikan**; bila diwajibkan institusi, pasang identity gateway atau implementasikan MFA sebelum membuka panel admin ke internet. Tidak ada crawler URL pengguna, sehingga jangan menambahkan fetch URL tanpa pertahanan SSRF. Review penetrasi independen dan pemeriksaan kepatuhan institusi belum dilakukan.
 
 Referensi: [Laravel authentication](https://laravel.com/docs/13.x/authentication), [Laravel session](https://laravel.com/docs/13.x/session), [OWASP session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html), [ClamD protocol](https://docs.clamav.net/manual/Usage/ClamdProtocol.html).
+
+## Rilis 1.7: penutupan temuan audit 1 Desember 2026
+
+- Role `reviewer` menjadi peninjau baca-saja: melihat antrean verifikasi, menulis catatan tinjauan (aksi `note`, tercatat di audit, tidak mengubah status), tidak dapat menyetujui. Reviewer wajib MFA.
+- Pengaktifan dan penonaktifan MFA mengirim email pemberitahuan ke pemilik akun.
+- Hapus akun mandiri dinonaktifkan agar jejak audit dan kepemilikan draf tidak hilang; gunakan nonaktifkan akun oleh admin.
+- Registrasi tidak lagi membedakan email baru dan email terdaftar (mencegah enumerasi akun).
+- Wildcard `%` dan `_` pada pencarian di-escape; XML di dalam XLSX wajib UTF-8; foto profil dan sampul di-encode ulang dengan GD sehingga metadata dan payload tambahan terbuang.
+- `repository:prune-registrations` (terjadwal harian) menghapus akun yang tidak pernah aktif dengan pengajuan pending/ditolak lebih dari 90 hari.

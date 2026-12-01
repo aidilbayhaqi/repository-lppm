@@ -73,6 +73,7 @@ final class InlineReferenceService
                 if (filled($row['program_studi_id'] ?? null)) {
                     $this->invalid("authors.$i.program_studi_id", 'Program studi hanya boleh dipilih untuk penulis berjenis dosen.');
                 }
+
                 continue;
             }
 
@@ -113,7 +114,7 @@ final class InlineReferenceService
             $lecturer = Dosen::where('nidn', $nidn)->first();
             if (! $lecturer) {
                 $program = $this->program($row, $field);
-                $lecturer = Dosen::firstOrCreate(['nidn' => $nidn], ['nama' => $name, 'program_studi_id' => $program?->id, 'aktif' => true]);
+                $lecturer = Dosen::firstOrCreate(['nidn' => $nidn], ['nama' => $name, 'program_studi_id' => $program?->id, 'aktif' => true, 'needs_review' => $this->needsReview($actor)]);
                 $this->recordNew($lecturer, $actor, $name);
             }
             $this->assertActive($lecturer, "$field.nidn");
@@ -142,7 +143,7 @@ final class InlineReferenceService
             $author = Penulis::firstOrCreate(['entry_key' => $key], [
                 'nama' => $name, 'nama_normalisasi' => $normal, 'jenis_penulis' => $kind,
                 'identitas' => $kind === 'dosen' ? $row['nidn'] : ($row['identitas'] ?? null),
-                'dosen_id' => $lecturer?->id, 'aktif' => true,
+                'dosen_id' => $lecturer?->id, 'aktif' => true, 'needs_review' => $this->needsReview($actor),
             ]);
             $this->recordNew($author, $actor, $name);
         }
@@ -180,7 +181,7 @@ final class InlineReferenceService
         $key = hash('sha256', $class.':'.$normal);
         $model = $class::where('entry_key', $key)->first()
             ?? $class::whereRaw("LOWER(TRIM($column)) = ?", [$normal])->first()
-            ?? $class::firstOrCreate(['entry_key' => $key], [$column => $name, 'aktif' => true] + $extra);
+            ?? $class::firstOrCreate(['entry_key' => $key], [$column => $name, 'aktif' => true, 'needs_review' => $this->needsReview($actor)] + $extra);
         $this->assertActive($model, $field);
         if (self::normalized($model->$column) !== $normal) {
             $this->invalid($field, 'Referensi ini telah berganti nama. Pilih nama terbaru dari rekomendasi.');
@@ -188,6 +189,12 @@ final class InlineReferenceService
         $this->recordNew($model, $actor, $name);
 
         return $model;
+    }
+
+    /** Staff-created references are trusted; others wait in the review queue. */
+    private function needsReview(User $actor): bool
+    {
+        return ! $actor->isStaff();
     }
 
     private function assertActive(Model $model, string $field): void

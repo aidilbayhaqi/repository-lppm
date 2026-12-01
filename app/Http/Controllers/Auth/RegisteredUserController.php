@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
@@ -38,7 +39,7 @@ class RegisteredUserController extends Controller
 
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255'],
             'password' => ['required', 'confirmed', ...PasswordPolicy::rules()],
             'requested_role' => ['required', Rule::in(RegistrationApprovalService::ASSIGNABLE_ROLES)],
             'identifier' => ['nullable', 'string', 'max:100',
@@ -58,13 +59,18 @@ class RegisteredUserController extends Controller
                 ->whereHas('fakultas', fn ($q) => $q->where('aktif', true))
                 ->exists();
             if (! $validProgram) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'program_studi_id' => 'Program studi harus berasal dari referensi aktif.',
                 ]);
             }
         }
 
         DB::transaction(function () use ($data): void {
+            // Same response for new and existing addresses, so the form cannot be
+            // used to discover which emails have accounts.
+            if (User::where('email', mb_strtolower(trim($data['email'])))->lockForUpdate()->exists()) {
+                return;
+            }
             $user = User::create([
                 'nama' => trim($data['nama']),
                 'email' => mb_strtolower(trim($data['email'])),

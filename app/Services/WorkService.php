@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AuditLog;
+use App\Models\Buku;
 use App\Models\Publikasi;
 use App\Models\User;
 use App\Support\JournalMetadata;
@@ -86,6 +87,27 @@ class WorkService
     {
         if ($work->lock_version !== $expected) {
             throw ValidationException::withMessages(['lock_version' => 'Data sudah berubah. Muat ulang halaman sebelum menyimpan.']);
+        }
+    }
+
+    /**
+     * Staff must review references created from the work form before the work
+     * becomes public, because publishing exposes their names on public pages.
+     */
+    public function assertReferencesReviewed(Model $work): void
+    {
+        $pending = $work->{WorkType::authors($work)}()
+            ->where(fn ($query) => $query->where('penulis.needs_review', true)
+                ->orWhereHas('dosen', fn ($lecturer) => $lecturer->where('needs_review', true)))
+            ->exists();
+        if (! $pending && $work instanceof Publikasi && $work->jurnal_id) {
+            $pending = $work->jurnal()->where('needs_review', true)->exists();
+        }
+        if (! $pending && $work instanceof Buku && $work->penerbit_id) {
+            $pending = $work->penerbit()->where('needs_review', true)->exists();
+        }
+        if ($pending) {
+            throw ValidationException::withMessages(['workflow' => 'Ada penulis, dosen, jurnal, atau penerbit baru yang belum ditinjau. Setujui di Data Referensi sebelum menerbitkan.']);
         }
     }
 

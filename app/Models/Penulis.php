@@ -27,12 +27,14 @@ class Penulis extends Model
         'scopus_id',
         'google_scholar_id',
         'aktif',
+        'needs_review',
     ];
 
     protected function casts(): array
     {
         return [
             'aktif' => 'boolean',
+            'needs_review' => 'boolean',
         ];
     }
 
@@ -105,6 +107,12 @@ class Penulis extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** Records still waiting for staff review are hidden from public pages. */
+    public function scopeReviewed(Builder $query): Builder
+    {
+        return $query->where('needs_review', false);
     }
 
     public function scopeActive(Builder $query): Builder

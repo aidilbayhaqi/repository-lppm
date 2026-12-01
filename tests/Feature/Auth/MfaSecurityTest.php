@@ -3,9 +3,13 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
+use App\Notifications\MfaStatusChanged;
 use App\Services\Totp;
+use App\Support\SessionState;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class MfaSecurityTest extends TestCase
@@ -54,6 +58,22 @@ class MfaSecurityTest extends TestCase
         $this->get(route('mfa.recovery'))->assertNotFound();
     }
 
+    public function test_enabling_mfa_notifies_the_account_owner(): void
+    {
+        Notification::fake();
+        config(['repository.mfa_enabled' => true]);
+        $admin = User::factory()->admin()->create();
+        $totp = app(Totp::class);
+        $this->actingAs($admin)->get(route('mfa.challenge'))->assertOk();
+        $secret = session('security.mfa_setup_secret');
+
+        $this->post(route('mfa.enroll'), [
+            'current_password' => 'password', 'code' => $totp->codeForStep($secret, intdiv(time(), 30)),
+        ])->assertRedirect(route('mfa.recovery'));
+
+        Notification::assertSentTo($admin, MfaStatusChanged::class, fn (MfaStatusChanged $notification) => $notification->enabled);
+    }
+
     public function test_totp_replay_is_rejected_and_recovery_code_is_consumed_once(): void
     {
         config(['repository.mfa_enabled' => true]);
@@ -83,6 +103,35 @@ class MfaSecurityTest extends TestCase
         $this->post('/login', ['email' => $admin->email, 'password' => 'password'])
             ->assertRedirect(route('mfa.challenge'));
         $this->post(route('mfa.verify'), ['code' => $recovery])->assertSessionHasErrors('code');
+    }
+
+    public function test_failed_mfa_attempt_logs_metadata_without_the_submitted_code(): void
+    {
+        config(['repository.mfa_enabled' => true]);
+        $admin = User::factory()->admin()->create();
+        $admin->forceFill(['mfa_secret' => app(Totp::class)->generateSecret()])->save();
+
+        Log::spy();
+        $this->actingAs($admin)->post(route('mfa.verify'), ['code' => 'invalid-recovery-code'])
+            ->assertSessionHasErrors('code');
+
+        Log::shouldHaveReceived('warning')->once()->withArgs(fn ($message, $context) => $message === 'security.mfa_challenge_failed'
+            && $context === ['user_id' => $admin->id, 'ip' => '127.0.0.1']);
+    }
+
+    public function test_valid_mfa_logs_a_success_event_without_a_totp_value(): void
+    {
+        config(['repository.mfa_enabled' => true]);
+        $admin = User::factory()->admin()->create();
+        $secret = app(Totp::class)->generateSecret();
+        $admin->forceFill(['mfa_secret' => $secret])->save();
+        $code = app(Totp::class)->codeForStep($secret, intdiv(time(), 30));
+
+        Log::spy();
+        $this->actingAs($admin)->post(route('mfa.verify'), ['code' => $code])->assertSessionHasNoErrors();
+
+        Log::shouldHaveReceived('info')->once()->withArgs(fn ($message, $context) => $message === 'security.mfa_challenge_succeeded'
+            && $context === ['user_id' => $admin->id, 'ip' => '127.0.0.1']);
     }
 
     public function test_mandatory_mfa_cannot_be_disabled_by_privileged_user(): void
@@ -118,7 +167,7 @@ class MfaSecurityTest extends TestCase
     {
         config(['repository.mfa_enabled' => false]);
         $user = User::factory()->create(['role' => 'mahasiswa']);
-        $original = \App\Support\SessionState::attributes($user);
+        $original = SessionState::attributes($user);
         $this->actingAs($user)->post(route('profile.sessions.revoke'), ['current_password' => 'wrong'])
             ->assertSessionHasErrors('current_password');
         $this->assertSame(0, $user->fresh()->auth_version);

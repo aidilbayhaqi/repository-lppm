@@ -1,20 +1,21 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\Auth\MfaController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
+use App\Http\Controllers\Auth\MfaController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // The signed URL is proof of mailbox access; visiting it must never log the user in.
 // The success view is only available once after a valid verification in this browser.
-Route::get('verify-email/success', function (\Illuminate\Http\Request $request) {
+Route::get('verify-email/success', function (Request $request) {
     if (! $request->session()->pull('verification_success', false)) {
         return redirect()->route('login');
     }
@@ -23,7 +24,7 @@ Route::get('verify-email/success', function (\Illuminate\Http\Request $request) 
 })->name('verification.success');
 
 Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
-    ->middleware(['signed', 'throttle:6,1'])
+    ->middleware(['signed', 'throttle:6,1,verify-email'])
     ->whereNumber('id')
     ->name('verification.verify');
 
@@ -55,21 +56,21 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('mfa', [MfaController::class, 'challenge'])->name('mfa.challenge');
-    Route::post('mfa', [MfaController::class, 'verify'])->middleware('throttle:6,1')->name('mfa.verify');
-    Route::post('mfa/enroll', [MfaController::class, 'enroll'])->middleware('throttle:6,1')->name('mfa.enroll');
-    Route::post('mfa/disable', [MfaController::class, 'disable'])->middleware('throttle:6,1')->name('mfa.disable');
+    Route::post('mfa', [MfaController::class, 'verify'])->middleware('throttle:mfa')->name('mfa.verify');
+    Route::post('mfa/enroll', [MfaController::class, 'enroll'])->middleware('throttle:mfa')->name('mfa.enroll');
+    Route::post('mfa/disable', [MfaController::class, 'disable'])->middleware('throttle:mfa')->name('mfa.disable');
     Route::get('mfa/recovery', [MfaController::class, 'recovery'])->name('mfa.recovery');
     Route::get('verify-email', EmailVerificationPromptController::class)
         ->name('verification.notice');
 
     Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
-        ->middleware('throttle:6,1')
+        ->middleware('throttle:6,1,verification-send')
         ->name('verification.send');
 
     Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])
         ->name('password.confirm');
 
-    Route::post('confirm-password', [ConfirmablePasswordController::class, 'store'])->middleware('throttle:auth-requests');
+    Route::post('confirm-password', [ConfirmablePasswordController::class, 'store'])->middleware('throttle:password-confirm');
 
     Route::put('password', [PasswordController::class, 'update'])->name('password.update');
 

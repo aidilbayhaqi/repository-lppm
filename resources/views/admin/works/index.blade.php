@@ -39,7 +39,7 @@
                     @forelse($records as $work)
                         <tr>
                             <td class="work-list-title"><a class="table-title"
-                                    href="{{ route('admin.works.show', [$type, $work->id]) }}">{{ $work->judul }}</a><small>{{ $work->{\App\Support\WorkType::authors($work)}->pluck('nama')->join(' · ') }}</small>
+                                    href="{{ route('admin.works.show', [$type, $work->id]) }}">{{ $work->judul }}</a><small>{{ $work->{\App\Support\WorkType::authors($work)}->pluck('nama')->join(', ') }}</small>
                                 @if($type === 'publikasi') @include('partials.journal-tags') @endif
                             </td>
                             <td class="work-list-year">{{ $work->{\App\Support\WorkType::year($type)} ?? '—' }}</td>

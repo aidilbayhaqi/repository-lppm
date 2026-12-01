@@ -88,6 +88,15 @@ class SpreadsheetReaderHardeningTest extends TestCase
         $this->assertSame([['judul'], ['Dari workbook']], $rows);
     }
 
+    public function test_utf16_xml_is_rejected_before_entity_checks_can_be_bypassed(): void
+    {
+        $utf8 = $this->worksheet($this->cell('A1', 'judul'), $this->cell('A2', 'Data'));
+        $utf16 = "\xFF\xFE".mb_convert_encoding(str_replace('UTF-8', 'UTF-16', $utf8), 'UTF-16LE', 'UTF-8');
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('harus berenkode UTF-8');
+        (new SpreadsheetReader)->read($this->file($utf16));
+    }
+
     public function test_namespaced_formulas_are_rejected(): void
     {
         $formula = '<x:c r="A2"><x:f>1+1</x:f><x:v>2</x:v></x:c>';

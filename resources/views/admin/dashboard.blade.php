@@ -11,7 +11,7 @@
 
     <dl class="dashboard-stats">
         @foreach ($stats as $label => $number)
-            <div><dt>{{ $label === 'Jurnal' ? 'Artikel jurnal' : ($label === 'HKI' ? 'Kekayaan intelektual' : $label) }}</dt><dd>{{ number_format($number, 0, ',', '.') }}</dd></div>
+            <div><dt>{{ $label === 'Jurnal' ? 'Artikel jurnal' : ($label === 'HKI' ? 'Kekayaan intelektual' : $label) }}</dt><dd data-count="{{ $number }}">{{ number_format($number, 0, ',', '.') }}</dd></div>
         @endforeach
     </dl>
 

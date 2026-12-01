@@ -41,7 +41,7 @@
             </details>
         </aside>
         <section class="search-results" aria-label="Hasil pencarian">
-            <div class="record-list">
+            <div class="record-list" data-reveal-group>
                 @forelse ($results as $item)
                     @include('partials.catalog-record')
                 @empty

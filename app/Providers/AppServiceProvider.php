@@ -9,6 +9,7 @@ use App\Policies\WorkPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -47,6 +48,9 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by('mfa-user:'.($request->user()?->id ?? $request->ip())),
             Limit::perDay(30)->by('mfa-user-day:'.($request->user()?->id ?? $request->ip())),
         ]);
+        // One pagination component in the brand style instead of Tailwind's gray default.
+        Paginator::defaultView('partials.pagination');
+        Paginator::defaultSimpleView('partials.history-pagination');
         Gate::policy(Buku::class, WorkPolicy::class);
         Gate::policy(KekayaanIntelektual::class, WorkPolicy::class);
         Gate::define('manage-reference', fn (User $user) => $user->isActive() && $user->isStaff());

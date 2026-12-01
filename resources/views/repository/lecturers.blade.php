@@ -14,7 +14,7 @@
         </div>
     </form>
     <p class="person-count">{{ number_format($lecturers->total(), 0, ',', '.') }} dosen{{ request('q') ? ' cocok dengan “'.request('q').'”' : '' }}</p>
-    <ul class="directory-list">
+    <ul class="directory-list" data-reveal-group>
         @forelse ($lecturers as $lecturer)
             <li>
                 <a href="{{ route('repository.lecturer', $lecturer) }}">

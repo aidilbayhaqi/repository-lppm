@@ -351,6 +351,96 @@ table th {
     text-transform: none;
 }
 
+/* Pagination: brand-coloured current page, quiet neighbours, same in both themes. */
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+}
+.pager-summary {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+.pager-summary strong {
+    color: var(--ink);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.pager-pages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.pager-page,
+.pager-step,
+.pager-gap,
+.pager-position {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    color: var(--label);
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+a.pager-page,
+a.pager-step {
+    border-color: var(--line);
+    background: var(--paper);
+}
+a.pager-page:hover,
+a.pager-step:hover {
+    border-color: var(--brand);
+    background: var(--brand-tint);
+    color: var(--brand);
+}
+.pager-page.is-current {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: var(--on-accent);
+}
+.pager-step[aria-disabled='true'] {
+    border-color: var(--line);
+    color: var(--muted);
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+.pager-gap,
+.pager-position {
+    min-width: auto;
+    color: var(--muted);
+    font-weight: 500;
+}
+.pagination-wrap {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+.pagination-wrap:empty {
+    display: none;
+}
+.history-pagination {
+    font-size: 14px;
+}
+@media (max-width: 560px) {
+    .pager-pages li:has(.pager-page:not(.is-current)) {
+        display: none;
+    }
+}
+
 /* Review queue marker used in reference administration. */
 .review-flag {
     display: inline-flex;

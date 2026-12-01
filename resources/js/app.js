@@ -9,6 +9,7 @@ import './publishing';
 import { enhanceSourceChoices, enhanceDocuments } from './source-choice';
 import './work-wizard';
 import './ui-polish';
+import './motion';
 
 enhanceLookups(document);
 enhanceSourceChoices(document);
@@ -159,6 +160,7 @@ document.querySelectorAll('[data-copy-target]').forEach((button) => {
         try {
             await navigator.clipboard.writeText(source.textContent.trim());
             button.textContent = button.dataset.copiedLabel || 'Tersalin';
+            button.classList.add('is-done');
         } catch {
             const range = document.createRange();
             range.selectNodeContents(source);
@@ -167,6 +169,6 @@ document.querySelectorAll('[data-copy-target]').forEach((button) => {
             selection.addRange(range);
             button.textContent = 'Tekan Ctrl+C untuk menyalin';
         }
-        window.setTimeout(() => { button.textContent = original; }, 2400);
+        window.setTimeout(() => { button.textContent = original; button.classList.remove('is-done'); }, 2400);
     });
 });

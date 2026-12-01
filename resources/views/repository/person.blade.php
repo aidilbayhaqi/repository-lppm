@@ -10,7 +10,7 @@
         <p>{{ $subtitle }}</p>
         <p class="person-count">{{ number_format($results->total(), 0, ',', '.') }} karya dapat diakses publik</p>
     </header>
-    <div class="record-list">
+    <div class="record-list" data-reveal-group>
         @forelse ($results as $item)
             @include('partials.catalog-record')
         @empty

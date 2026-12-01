@@ -13,6 +13,7 @@ use App\Models\Pengindeks;
 use App\Models\Penulis;
 use App\Models\ProgramStudi;
 use App\Models\TingkatPengindeksan;
+use App\Support\LikePattern;
 use App\Support\OptimisticLock;
 use App\Support\ReferenceCatalog;
 use Illuminate\Database\QueryException;
@@ -38,7 +39,7 @@ class ReferenceController extends Controller
         $reviewable = in_array($entity, self::REVIEWABLE, true);
         $pendingReview = $reviewable ? $definition['model']::where('needs_review', true)->count() : 0;
         $records = $definition['model']::query()
-            ->when($q, fn ($query) => $query->where($definition['title'], 'like', '%'.$q.'%'))
+            ->when($q, fn ($query) => $query->whereRaw($definition['title'].LikePattern::CLAUSE, [LikePattern::contains($q)]))
             ->when($reviewable && ($filters['review'] ?? null) === 'pending', fn ($query) => $query->where('needs_review', true))
             ->orderBy($definition['title'])->paginate(20)->withQueryString();
 

@@ -137,4 +137,12 @@ class RepositoryFeatureTest extends TestCase
         $this->get('/search?type=publikasi&q=%25')->assertOk()->assertViewHas('results', fn ($results) => $results->total() === 1);
         $this->get('/search?type=publikasi&q=_')->assertOk()->assertViewHas('results', fn ($results) => $results->total() === 0);
     }
+
+    public function test_lecturer_directory_search_treats_wildcards_literally(): void
+    {
+        Dosen::factory()->create(['nama' => 'Ahmad Fauzi', 'aktif' => true]);
+
+        $this->get('/dosen?q=%25')->assertOk()->assertViewHas('lecturers', fn ($lecturers) => $lecturers->total() === 0);
+        $this->get('/dosen?q=Fauzi')->assertOk()->assertViewHas('lecturers', fn ($lecturers) => $lecturers->total() === 1);
+    }
 }

@@ -8,5 +8,16 @@
     "pagination.previous": "&laquo; Sebelumnya",
     "pagination.next": "Berikutnya &raquo;",
     "Go to page :page": "Ke halaman :page",
-    "Pagination Navigation": "Navigasi halaman"
+    "Pagination Navigation": "Navigasi halaman",
+    "A new verification link has been sent to the email address you provided during registration.": "Tautan verifikasi baru sudah dikirim ke email yang Anda gunakan saat mendaftar.",
+    "Confirm Password": "Konfirmasi password",
+    "Confirm": "Konfirmasi",
+    "Dashboard": "Dasbor",
+    "Email Password Reset Link": "Kirim tautan reset password",
+    "Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.": "Masukkan email akun Anda. Jika terdaftar, kami kirimkan tautan untuk membuat password baru.",
+    "Log Out": "Keluar",
+    "Profile": "Profil",
+    "Resend Verification Email": "Kirim ulang email verifikasi",
+    "Reset Password": "Reset password",
+    "This is a secure area of the application. Please confirm your password before continuing.": "Bagian ini dilindungi. Masukkan password Anda untuk melanjutkan."
 }

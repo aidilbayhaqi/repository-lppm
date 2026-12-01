@@ -192,3 +192,13 @@
 @keyframes pop {
     50% { transform: scale(1.05); }
 }
+
+/* Print and save-as-PDF must never inherit hidden reveal states. */
+@media print {
+    .js-enabled [data-reveal],
+    .js-enabled [data-reveal-group] > * {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+}

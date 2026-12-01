@@ -8,7 +8,15 @@
                     <a class="pager-step" href="{{ $paginator->previousPageUrl() }}" rel="prev">Sebelumnya</a>
                 @endif
             </li>
-            <li><span class="pager-position">{{ $paginator->currentPage() }} dari {{ $paginator->lastPage() }}</span></li>
+            <li>
+                <span class="pager-position">
+                    @if (method_exists($paginator, 'lastPage'))
+                        {{ $paginator->currentPage() }} dari {{ $paginator->lastPage() }}
+                    @else
+                        Halaman {{ $paginator->currentPage() }}
+                    @endif
+                </span>
+            </li>
             <li>
                 @if ($paginator->hasMorePages())
                     <a class="pager-step" href="{{ $paginator->nextPageUrl() }}" rel="next">Berikutnya</a>

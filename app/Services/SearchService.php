@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Support\LikePattern;
 use App\Support\WorkType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -34,8 +35,8 @@ class SearchService
         }
         if (filled($filters['q'] ?? null)) {
             // Escape user-supplied wildcards so "%" or "_" cannot widen the scan.
-            $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filters['q']).'%';
-            $like = fn (Builder $q, string $column, string $boolean = 'or') => $q->whereRaw($column." LIKE ? ESCAPE '!'", [$pattern], $boolean);
+            $pattern = LikePattern::contains($filters['q']);
+            $like = fn (Builder $q, string $column, string $boolean = 'or') => $q->whereRaw($column.LikePattern::CLAUSE, [$pattern], $boolean);
             $query->where(function ($q) use ($type, $authors, $like) {
                 $like($q, 'judul', 'and');
                 $q->orWhereHas($authors, fn ($a) => $like($a, 'nama', 'and'));

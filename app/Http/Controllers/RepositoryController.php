@@ -9,6 +9,7 @@ use App\Models\KekayaanIntelektual;
 use App\Models\Penulis;
 use App\Models\Publikasi;
 use App\Services\SearchService;
+use App\Support\LikePattern;
 use App\Support\WorkFilters;
 use App\Support\WorkType;
 use Illuminate\Http\Request;
@@ -59,7 +60,7 @@ class RepositoryController extends Controller
     public function lecturers(Request $request): View
     {
         $filters = $request->validate(['q' => 'nullable|string|max:150']);
-        $lecturers = Dosen::active()->reviewed()->with('programStudi')->when($filters['q'] ?? null, fn ($q, $s) => $q->where('nama', 'like', '%'.$s.'%'))->orderBy('nama')->paginate(12)->withQueryString();
+        $lecturers = Dosen::active()->reviewed()->with('programStudi')->when($filters['q'] ?? null, fn ($q, $s) => $q->whereRaw('nama'.LikePattern::CLAUSE, [LikePattern::contains($s)]))->orderBy('nama')->paginate(12)->withQueryString();
 
         return view('repository.lecturers', compact('lecturers'));
     }

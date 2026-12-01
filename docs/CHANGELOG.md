@@ -2,7 +2,7 @@
 
 ## 1.7.0 — 1 Desember 2026
 
-- Keamanan: bucket rate limit terpisah per fitur; konfirmasi password per akun (sebelumnya satu bucket global yang dapat dihabiskan request anonim); batas harian kode MFA dan log `auth.mfa_failed`; email pemberitahuan perubahan MFA; registrasi anti-enumerasi; escape wildcard pencarian; XML XLSX wajib UTF-8; re-encode gambar unggahan.
+- Keamanan: bucket rate limit terpisah per fitur; konfirmasi password per akun (sebelumnya satu bucket global yang dapat dihabiskan request anonim); batas harian kode MFA dan log `security.mfa_challenge_failed`/`security.mfa_challenge_succeeded`; `/health` menguji cache tulis-baca-hapus (port dari PR #28); email pemberitahuan perubahan MFA; registrasi anti-enumerasi; escape wildcard pencarian; XML XLSX wajib UTF-8; re-encode gambar unggahan.
 - Moderasi referensi: dosen, penulis, jurnal, penerbit baru dari akun non-staf masuk antrean "Perlu ditinjau", tersembunyi dari halaman publik, dan memblokir penerbitan sampai disetujui.
 - Role reviewer sebagai peninjau baca-saja dengan catatan tinjauan; tombol Arsipkan kini tampil untuk pemilik draf (sebelumnya ability `archive` tidak terdefinisi).
 - Hapus akun mandiri dinonaktifkan. Perintah `repository:prune-registrations` terjadwal.

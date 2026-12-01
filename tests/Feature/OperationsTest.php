@@ -9,6 +9,7 @@ use App\Models\RegistrationRequest;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -110,6 +111,24 @@ class OperationsTest extends TestCase
         $audit = AuditLog::record($user, $user, 'test_event');
         $this->expectException(\LogicException::class);
         $audit->update(['action' => 'tampered']);
+    }
+
+    public function test_health_returns_unavailable_when_cache_cannot_write(): void
+    {
+        Storage::fake(config('repository.documents_disk'));
+        Cache::shouldReceive('put')->once()->andReturn(false);
+
+        $this->get('/health')->assertStatus(503)->assertExactJson(['status' => 'unavailable']);
+    }
+
+    public function test_health_returns_unavailable_when_cache_cannot_read_written_value(): void
+    {
+        Storage::fake(config('repository.documents_disk'));
+        Cache::shouldReceive('put')->once()->andReturn(true);
+        Cache::shouldReceive('get')->once()->andReturn(null);
+        Cache::shouldReceive('forget')->once()->andReturn(true);
+
+        $this->get('/health')->assertStatus(503)->assertExactJson(['status' => 'unavailable']);
     }
 
     public function test_health_check_returns_only_safe_status(): void

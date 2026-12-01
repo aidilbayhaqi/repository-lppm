@@ -89,8 +89,8 @@ class MfaController extends Controller
         try {
             $user = $this->consumeSecondFactor($request, $code, $totp);
         } catch (ValidationException $exception) {
-            // Feed the external alert pipeline; never log the submitted code.
-            Log::notice('auth.mfa_failed', ['user_id' => $request->user()->id, 'ip' => $request->ip()]);
+            // Feed the external alert pipeline; never log the submitted code, secret, or password.
+            Log::warning('security.mfa_challenge_failed', ['user_id' => $request->user()->id, 'ip' => $request->ip()]);
 
             throw $exception;
         }
@@ -99,6 +99,7 @@ class MfaController extends Controller
         SessionState::establish($request, $user);
         $request->session()->forget('auth.password_confirmed_at');
         $request->session()->put('security.mfa_verified', true);
+        Log::info('security.mfa_challenge_succeeded', ['user_id' => $user->id, 'ip' => $request->ip()]);
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
